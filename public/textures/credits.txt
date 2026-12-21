@@ -1,0 +1,38 @@
+ORBITAL • Planetary imagery
+
+The Sun, planetary maps, Moon, Earth day, cloud, night, normal and specular
+layers, Saturn ring map and 8K Stars + Milky Way panorama come from
+Solar System Scope by INOVE.
+https://www.solarsystemscope.com/textures/
+Licensed under Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The project bundles renamed source maps. The detail directory contains
+4K Sun, Jupiter, Saturn and Venus atmosphere textures and 8K Earth day,
+cloud and night, Mars, Mercury, Moon and ring textures. Earth terrain.png
+combines red and green from the normal TIFF and blue from the specular
+TIFF. The small copy uses 2K originals and the detailed copy reduces the
+8K sources to 4K. In flight, map resolution depends on the quality setting.
+
+The additional lunar.png normal maps are derived from the Lunar
+Reconnaissance Orbiter laser altimeter data in NASA's CGI Moon Kit.
+Credit goes to NASA's Scientific Visualization Studio, Ernie Wright, LRO/LOLA.
+https://science.nasa.gov/svs/cgi-moon-kit/
+The source grid is ldem_16_uint.tif, 5760 by 2880, 0.5 m vertical units.
+
+The mola.png normal maps use the Mars Global Surveyor laser altimeter
+topography grid MEGT90N000EB.IMG, 5760 by 2880, 1 m vertical units.
+Credit goes to David E. Smith and the MGS MOLA team at NASA Goddard,
+NASA Planetary Data System, MGS-M-MOLA-5-MEGDR-L3-V1.0.
+https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg016/
+
+The derived maps store local east and north slopes in red and green.
+The shader enhances the slopes for readability at a distance.
+
+The transparent body icons were rendered from the color maps with adjusted
+color, directional lighting, clouds and rings. The interactive view adds
+lighting, artistic solar plasma, prominence and cloud animations, shader
+effects and color adjustments. The Milky Way panorama has a custom
+orientation, color and exposure. Solar System Scope includes enhanced
+colors and approximations in unmapped areas. Neither NASA nor Solar
+System Scope endorses this project.

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#070a10" />
+    <title>ORBITAL 2.0 · Visual comparison</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --gold: #ffc071;
+        --line: #ffffff20;
+        --muted: #a7b2c2;
+        --gap: clamp(16px, 3.8vw, 72px);
+        font: 15px/1.5 Inter, system-ui, sans-serif;
+        background: #070a10;
+        color: #edf2fb;
+        scroll-padding-top: 85px;
+      }
+      * { box-sizing: border-box }
+      body, figure, h1, h2, p { margin: 0 }
+      body:has(dialog[open]) { overflow: hidden }
+      button, select, a { color: inherit; font: inherit; cursor: pointer; text-decoration: none }
+      button, select {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #101620;
+        padding: 8px 13px;
+        font-size: 13px;
+        font-weight: 550;
+      }
+      :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
+      a:hover, button:hover, select:hover { color: var(--gold); border-color: #ffc07188 }
+      svg { flex: none; vertical-align: middle; stroke-linecap: round; stroke-linejoin: round }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #070a10f5;
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(16px);
+      }
+      header > div, main, footer {
+        max-width: 1800px;
+        margin: auto;
+        padding-inline: var(--gap);
+      }
+      header > div, .brand, label, figcaption, .bar, .tools, footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header > div, figcaption, .bar, footer { justify-content: space-between }
+      header > div { min-height: 68px }
+      .brand { letter-spacing: .17em; font-weight: 780; font-size: 17px }
+      .brand small {
+        color: var(--gold);
+        font-size: 11px;
+        letter-spacing: .015em;
+        font-weight: 500;
+        border: 1px solid #ffc07145;
+        border-radius: 5px;
+        padding: 1px 5px;
+      }
+      label, footer { color: var(--muted); font-size: 13px }
+      select { color: #e6ecf5 }
+      h1 { font-size: clamp(30px, 3.1vw, 54px); font-weight: 550; letter-spacing: -.05em; margin-top: 3.5vh }
+      p { color: var(--muted); font-size: 14px; margin-top: 4px }
+      section { margin: 44px 0 64px }
+      section:first-child { margin-top: 30px }
+      h2 { font-size: clamp(18px, 1.55vw, 25px); letter-spacing: -.025em; font-weight: 570 }
+      h2 span { color: var(--gold); font: 13px ui-monospace, monospace; margin-right: 14px; vertical-align: 2px }
+      .pair {
+        display: grid;
+        margin-top: 16px;
+        gap: clamp(14px, 1.6vw, 28px);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      figure {
+        border-radius: 13px;
+        border: 1px solid var(--line);
+        background: #030408;
+        display: flex;
+        flex-direction: column;
+      }
+      figure:has(.preview:hover) { border-color: #ffc07177 }
+      figcaption {
+        background: #0e131c;
+        border-radius: 12px 12px 0 0;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 15px;
+        color: var(--muted);
+      }
+      figcaption strong { font-size: 12px; font-weight: 600 }
+      figure + figure strong { color: var(--gold) }
+      figcaption a, .tools a { display: flex; align-items: center; gap: 6px; font-size: 12px }
+      .preview { margin: auto; width: 100%; cursor: zoom-in }
+      .preview img { width: 100%; display: block; border-radius: 0 0 12px 12px }
+      footer { border-top: 1px solid var(--line); padding-block: 22px }
+      dialog {
+        border: none;
+        padding: 0;
+        margin: 0;
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        max-width: none;
+        background: #030408;
+        color: inherit;
+      }
+      dialog[open] { display: flex; flex-direction: column }
+      .bar { padding: 12px var(--gap); border-bottom: 1px solid var(--line); flex-wrap: wrap }
+      .bar h2 { font-size: 16px }
+      .tools { gap: 6px; flex-wrap: wrap }
+      .tools a { margin-inline: 8px }
+      .tools [aria-pressed=true] { border-color: #ffc07166; background: #ffc07115; color: var(--gold) }
+      #full { display: block; object-fit: contain; flex: 1; width: 100%; min-height: 0 }
+      @media(max-width: 740px) {
+        .pair { grid-template-columns: minmax(0, 1fr) }
+        section { margin: 30px 0 44px }
+        label span { display: none }
+        select { max-width: 41vw }
+        .brand { gap: 6px; font-size: 14px }
+        .bar { flex-direction: column; padding: 10px 6px }
+        .tools button { padding: 9px 10px; font-size: 12px }
+        .tools { justify-content: center }
+        .tools a { margin-inline: 2px }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <header>
+      <div>
+        <a class="brand" href="#top" aria-label="ORBITAL 2.0, back to top">
+          <svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#ffbf70" stroke-width="2.8" aria-hidden="true">
+            <g transform="rotate(-35 24 24)">
+              <circle cx="24" cy="24" r="15.8" />
+              <path d="M7.5 19C1 21-1 25 6 27C15 30 33 30 42 27C49 25 47 21 41 19" />
+              <circle cx="37" cy="28" r="3" fill="#ffbf70" stroke="none" />
+            </g>
+          </svg>
+          ORBITAL <small>2.0</small>
+        </a>
+        <label>
+          <span>Jump to</span>
+          <select aria-label="Jump to a scene" id="jump"></select>
+        </label>
+      </div>
+    </header>
+    <main>
+      <h1>Visual comparison</h1>
+      <p>Open any screenshot to switch between versions. Use the left and right arrow keys in the viewer.</p>
+      <div id="gallery"></div>
+    </main>
+    <footer><span>ORBITAL 2.0</span><a href="#top">Back to top ↑</a></footer>
+    <dialog aria-labelledby="name">
+      <div class="bar">
+        <h2 id="name"></h2>
+        <div class="tools">
+          <button type="button" id="before" aria-pressed="false">Before</button>
+          <button type="button" id="after" aria-pressed="false">After</button>
+          <a id="original" target="_blank" rel="noopener">Full size ↗</a>
+          <button type="button" id="close" autofocus aria-label="Close viewer" title="Close (Esc)">
+            <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+          </button>
+        </div>
+      </div>
+      <img id="full" alt="" />
+    </dialog>
+    <script>
+      const scenes = [
+        ['overview', 'Solar system'],
+        ['earth', 'Earth in daylight'],
+        ['night', 'Earth at night'],
+        ['saturn', 'Saturn and its rings'],
+        ['jupiter', 'Jupiter'],
+        ['sun', 'The Sun'],
+        ['sandbox', 'Gravity sandbox'],
+        ['inspector', 'Earth’s inspector'],
+      ]
+      const gallery = document.querySelector('#gallery')
+      const jump = document.querySelector('#jump')
+      const viewer = document.querySelector('dialog')
+      const original = document.querySelector('#original')
+      const full = document.querySelector('#full')
+      const versions = ['before', 'after']
+      let scene
+
+      function show(version) {
+        const [file, name] = scene
+        document.querySelector('#name').textContent = name
+        for (const id of versions) {
+          document.getElementById(id).setAttribute('aria-pressed', String(id === version))
+        }
+        original.href = full.src = version + '/' + file + '.jpg'
+        full.alt = name + ' in ORBITAL ' + (version === 'before' ? '1.0' : '2.0')
+        if (!viewer.open) viewer.showModal()
+      }
+      for (const [index, [file, name]] of scenes.entries()) {
+        jump.add(new Option(name, file))
+        const section = document.createElement('section')
+        section.id = file
+        const number = String(index + 1).padStart(2, '0')
+        section.innerHTML = '<h2><span>' + number + '</span>' + name + '</h2>'
+        if (file === 'night') {
+          section.innerHTML += '<p>ORBITAL 1.0 used a manually positioned camera. ORBITAL 2.0 used the night preset.</p>'
+        }
+        const pair = document.createElement('div')
+        pair.className = 'pair'
+        for (const version of versions) {
+          const label = version === 'before' ? 'Before · ORBITAL 1.0' : 'After · ORBITAL 2.0'
+          const path = version + '/' + file + '.jpg'
+          const card = document.createElement('figure')
+          card.innerHTML =
+            '<figcaption><strong>' + label + '</strong>' +
+            '<a href="' + path + '" target="_blank" rel="noopener" aria-label="Open full size, '+name+', '+label+'">Full size ' +
+            '<svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M3 13L13 3M5 3h8v8"/></svg></a></figcaption>' +
+            '<a class="preview" href="' + path + '" aria-haspopup="dialog"><img src="' + path + '" alt="' + name + ', ' + label + '"></a>'
+          card.querySelector('.preview').onclick = event => {
+            if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return
+            event.preventDefault()
+            scene = scenes[index]
+            show(version)
+          }
+          pair.append(card)
+        }
+        section.append(pair)
+        gallery.append(section)
+      }
+      jump.onchange = () => document.getElementById(jump.value).scrollIntoView()
+      const sections = [...gallery.children]
+      function syncJump() {
+        const current = sections.filter(item => item.getBoundingClientRect().top <= 110).pop()
+        jump.value = current ? current.id : scenes[0][0]
+      }
+      window.addEventListener('scroll', syncJump, { passive: true })
+      window.addEventListener('load', syncJump)
+      document.querySelector('#close').onclick = () => viewer.close()
+      for (const id of versions) document.getElementById(id).onclick = () => show(id)
+      viewer.onkeydown = event => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault()
+          show(event.key === 'ArrowLeft' ? 'before' : 'after')
+        }
+      }
+    </script>
+  </body>
+</html>

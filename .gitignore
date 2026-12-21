@@ -1,0 +1,36 @@
+# Dependencies, build products and caches
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+*.log
+
+# Test output
+.test-output/
+coverage/
+test-results/
+playwright-report/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+
+# Local exports
+/*.zip
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
