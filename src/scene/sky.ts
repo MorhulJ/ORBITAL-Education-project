@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../assetUrl'
 import * as THREE from 'three'
 
 const STAR_COUNT = 39_000
@@ -140,7 +141,7 @@ export class Sky {
     this.panorama.rotation.set(-0.355, Math.PI / 2 - 0.24, 0.39, 'XZY')
     this.group.add(this.panorama, this.stars)
     new THREE.TextureLoader().load(
-      '/sky.jpg',
+      publicAssetUrl('sky.jpg'),
       (map) => {
         if (this.disposed) {
           map.dispose()

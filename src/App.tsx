@@ -1,3 +1,4 @@
+import { publicAssetUrl } from './assetUrl'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import {
   Boxes,
@@ -368,7 +369,7 @@ export default function App() {
         <>
           <header>
             <div className="brand">
-              <img src="/orbital.svg" alt="" />
+              <img src={publicAssetUrl('orbital.svg')} alt="" />
               ORBITAL<sup>2.0</sup>
             </div>
             <nav>
@@ -593,7 +594,7 @@ export default function App() {
       {(!ready || error) && (
         <div className="loading">
           <div className="brand">
-            <img src="/orbital.svg" alt="" />
+            <img src={publicAssetUrl('orbital.svg')} alt="" />
             ORBITAL
           </div>
           {error ? (
