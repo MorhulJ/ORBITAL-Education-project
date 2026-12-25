@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../assetUrl'
 import * as T from 'three'
 import type { AstroBody } from '../data/astronomy'
 import type { Surface } from './surfaces'
@@ -98,7 +99,7 @@ export function createMinorSurface(body: AstroBody): Surface {
   function load() {
     requested = true
     new T.TextureLoader().load(
-      '/minor/' + body.id + '-map.png',
+      publicAssetUrl(`minor/${body.id}-map.png`),
       (texture) => {
         if (disposed || !requested) {
           texture.dispose()

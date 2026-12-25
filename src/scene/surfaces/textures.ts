@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../../assetUrl'
 import * as THREE from 'three'
 
 // A small, deterministic backup makes each body useful offline even if its
@@ -77,7 +78,7 @@ function release(texture: THREE.Texture) {
 
 async function load(name: string, width: number, signal: AbortSignal) {
   const ext = ['rings', 'terrain', 'lunar', 'mola'].includes(name) ? 'png' : 'jpg'
-  const url = `/textures/${width > 2048 ? 'detail/' : ''}${name}.${ext}`
+  const url = publicAssetUrl(`textures/${width > 2048 ? 'detail/' : ''}${name}.${ext}`)
   const response = await fetch(url, { signal })
   if (!response.ok) throw new Error(`Missing map ${url}`)
   // Resize while decoding so overview planets do not all occupy full-size
