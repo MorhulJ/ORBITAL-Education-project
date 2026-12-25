@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../assetUrl'
 import { useEffect } from 'react'
 import { Modal } from './Elements'
 import type { Simulation, Settings } from '../state/model'
@@ -114,7 +115,12 @@ export function SettingsPanel({
       {toggle('adaptive', 'Adaptive resolution')}
       {toggle('effects', 'Visual effects')}
       {toggle('fps', 'Show frame rate')}
-      <a className="credit" href="/textures/credits.txt" target="_blank" rel="noreferrer">
+      <a
+        className="credit"
+        href={publicAssetUrl('textures/credits.txt')}
+        target="_blank"
+        rel="noreferrer"
+      >
         Imagery and credits · Solar System Scope, NASA ↗
       </a>
     </aside>

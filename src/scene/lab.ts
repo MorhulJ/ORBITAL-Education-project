@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../assetUrl'
 import * as THREE from 'three'
 import type { Body, Vec3 } from '../physics'
 import type { Simulation } from '../state/model'
@@ -336,7 +337,7 @@ export class LabScene {
     let texture = this.textures.get(name)
     if (!texture) {
       // Sample encoded channels directly as scalar height/heat maps.
-      texture = new THREE.TextureLoader().load(`/textures/${name}.jpg`)
+      texture = new THREE.TextureLoader().load(publicAssetUrl(`textures/${name}.jpg`))
       texture.wrapS = texture.wrapT = THREE.RepeatWrapping
       this.textures.set(name, texture)
     }

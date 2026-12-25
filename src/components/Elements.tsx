@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../assetUrl'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { bodies } from '../data/astronomy'
@@ -59,7 +60,7 @@ export function Thumb({ id, color }: { id: string; color?: string }) {
   ) : (
     <img
       className={'thumb ' + id}
-      src={(core.has(id) ? '/textures/' : '/minor/') + id + '.png'}
+      src={publicAssetUrl(`${core.has(id) ? 'textures/' : 'minor/'}${id}.png`)}
       alt=""
       draggable={false}
     />
