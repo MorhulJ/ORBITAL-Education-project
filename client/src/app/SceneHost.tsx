@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { publicAssetUrl } from '../assetUrl'
 import { World } from '../scene/world'
+import { bodyName } from '../i18n'
+import { useI18n } from '../i18n/context'
 import { isNarrow, useOrbitalRuntime } from './runtime'
 
 /** Mounts the single WebGL canvas and simulation frame loop independently of active routes. */
 export function SceneHost() {
   const runtime = useOrbitalRuntime()
+  const { locale, t } = useI18n()
   const { sim, worldRef, setProgress, setReady, setError, sidebarTo, hide } = runtime
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -22,6 +25,7 @@ export function SceneHost() {
         fail: () => setError(true),
       })
       instance.rig.sidebar = !isNarrow()
+      instance.labelFor = (id, fallback) => bodyName(locale, id, fallback)
       worldRef.current = instance
       const mq = matchMedia('(max-width:879px)')
       const resize = () => sidebarTo(!mq.matches)
@@ -37,6 +41,12 @@ export function SceneHost() {
     }
   }, [sim, worldRef, setProgress, setReady, setError, sidebarTo])
 
+  useEffect(() => {
+    if (worldRef.current) {
+      worldRef.current.labelFor = (id, fallback) => bodyName(locale, id, fallback)
+    }
+  }, [locale, worldRef])
+
   return (
     <>
       <canvas
@@ -44,7 +54,7 @@ export function SceneHost() {
         onClick={() => {
           if (sim.photo && sim.hideUi) hide()
         }}
-        aria-label="Interactive 3D solar system. Drag to rotate, scroll to zoom, right drag to pan."
+        aria-label={t.meta.canvasAria}
       />
       <div className="markers" ref={overlayRef} />
     </>
@@ -53,6 +63,7 @@ export function SceneHost() {
 
 export function LoadingOverlay() {
   const { ready, error, progress } = useOrbitalRuntime()
+  const { t } = useI18n()
   if (ready && !error) return null
   return (
     <div className="loading">
@@ -62,15 +73,15 @@ export function LoadingOverlay() {
       </div>
       {error ? (
         <>
-          <p>Couldn’t start the 3D view. Check that WebGL 2 is available.</p>
+          <p>{t.loading.webglError}</p>
           <button className="primary" onClick={() => location.reload()}>
-            Reload
+            {t.loading.reload}
           </button>
         </>
       ) : (
         <>
           <div className="progress" />
-          <p>Preparing solar system {progress}</p>
+          <p>{t.loading.preparing.replace('{progress}', progress)}</p>
         </>
       )}
     </div>

@@ -5,9 +5,12 @@ import { Details } from '../components/Details'
 import { IconButton } from '../components/Elements'
 import { Library } from '../components/Library'
 import { useSimSelector } from '../hooks/useSimulation'
+import { tourCaption } from '../i18n'
+import { useI18n } from '../i18n/context'
 import { isNarrow, useOrbitalRuntime } from '../app/runtime'
 
 export function ExploreScreen() {
+  const { locale, t } = useI18n()
   const {
     sim,
     tour,
@@ -35,16 +38,16 @@ export function ExploreScreen() {
     <>
       {tour && (
         <div className="route glass">
-          <IconButton title="Previous view" onClick={() => travel(leg - 1)}>
+          <IconButton title={t.camera.previousView} onClick={() => travel(leg - 1)}>
             <ChevronLeft />
           </IconButton>
           <span>
             <b>
               {leg + 1} / {route.length}
             </b>{' '}
-            {route[leg][2]}
+            {tourCaption(locale, leg, route[leg][2])}
           </span>
-          <IconButton title="Next view" onClick={() => travel(leg + 1)}>
+          <IconButton title={t.camera.nextView} onClick={() => travel(leg + 1)}>
             <ChevronRight />
           </IconButton>
         </div>
@@ -62,14 +65,14 @@ export function ExploreScreen() {
           />
         ) : (
           <IconButton
-            title="Show sidebar"
+            title={t.nav.showSidebar}
             className="open-sidebar glass"
             onClick={() => sidebarTo(true)}
           >
             {isNarrow() ? (
               <>
                 <Menu />
-                <span>Bodies</span>
+                <span>{t.nav.bodies}</span>
               </>
             ) : (
               <PanelLeftOpen />

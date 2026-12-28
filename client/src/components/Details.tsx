@@ -13,18 +13,18 @@ import type { Simulation } from '../state/model'
 import { useSimSelector, useSimSnapshot } from '../hooks/useSimulation'
 import { bodies, AU_KM } from '../data/astronomy'
 import type { Shot } from '../controls/framing'
-import { kindNames, limits } from '../physics'
+import { limits } from '../physics'
+import {
+  bodyDescription,
+  bodyKind,
+  bodyName,
+  formatMessage,
+  formatNumber,
+  sandboxKindName,
+} from '../i18n'
+import { useI18n } from '../i18n/context'
 import { Close, IconButton, Thumb } from './Elements'
-const fmt = (n: number, digits = 2) => n.toLocaleString('en-US', { maximumFractionDigits: digits })
-const period = (d: number) => (d > 730 ? fmt(d / 365.256) + ' years' : fmt(d) + ' days')
-function mass(value: number) {
-  const [a, b] = value.toExponential(3).split('e')
-  return (
-    <>
-      {Number(a)} × 10<sup>{Number(b)}</sup> kg
-    </>
-  )
-}
+
 function useSheetHeight(sim: Simulation, id: string | null) {
   const sheet = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -57,6 +57,8 @@ function SandboxDetails({
   remove: (id: string) => void
   edit: (id: string, duplicate: boolean) => void
 }) {
+  const { locale, t } = useI18n()
+  const fmt = (n: number, digits = 2) => formatNumber(locale, n, { maximumFractionDigits: digits })
   const [open, setOpen] = useState(false)
   useSimSnapshot(sim, 'telemetry')
   const roster = useSimSnapshot(sim, 'roster')
@@ -69,34 +71,34 @@ function SandboxDetails({
     select(list[(idx + d + list.length) % list.length].id)
   }
   const data = [
-    ['Mass', fmt(obj.mass, 5) + ' M⊕'],
-    ['Radius', fmt(obj.radius) + ' Mm'],
-    ['Speed', fmt(Math.hypot(...obj.velocity), 4) + ' km/s'],
+    [t.details.mass, fmt(obj.mass, 5) + ' ' + t.units.earthMass],
+    [t.details.radius, fmt(obj.radius) + ' ' + t.units.mm],
+    [t.details.speed, fmt(Math.hypot(...obj.velocity), 4) + ' ' + t.units.kms],
   ]
   return (
     <aside ref={sheet} className={'details glass ' + (open ? 'expanded' : '')}>
       <div className="heading">
         <span className="eyebrow">
           <i style={{ background: obj.color }} />
-          {kindNames[obj.kind ?? 'planet']}
+          {sandboxKindName(locale, obj.kind ?? 'planet')}
         </span>
         <IconButton
           className="expand"
-          title={open ? 'Collapse details' : 'Expand details'}
+          title={open ? t.details.collapse : t.details.expand}
           onClick={() => setOpen(!open)}
         >
           {open ? <ChevronDown /> : <ChevronUp />}
         </IconButton>
-        <Close close={() => select(null)} title="Close details and return to overview" />
+        <Close close={() => select(null)} title={t.details.closeAndOverview} />
       </div>
       <div className="heading planet-title">
         <h1>{obj.name}</h1>
         {roster.bodies.length > 1 && (
           <>
-            <IconButton title="Previous body" onClick={() => cycle(-1)}>
+            <IconButton title={t.details.previousBody} onClick={() => cycle(-1)}>
               <ArrowLeft size={17} />
             </IconButton>
-            <IconButton title="Next body" onClick={() => cycle(1)}>
+            <IconButton title={t.details.nextBody} onClick={() => cycle(1)}>
               <ArrowRight size={17} />
             </IconButton>
           </>
@@ -105,16 +107,16 @@ function SandboxDetails({
       <div className="edit-tools">
         <button className="secondary" onClick={() => edit(obj.id, false)}>
           <Pencil size={14} />
-          Edit body
+          {t.details.editBody}
         </button>
         <button
           className="secondary"
           disabled={roster.bodies.length >= limits.count}
-          title={roster.bodies.length >= limits.count ? 'Remove a body first' : 'Duplicate body'}
+          title={roster.bodies.length >= limits.count ? t.details.removeBodyFirst : t.details.duplicate}
           onClick={() => edit(obj.id, true)}
         >
           <Copy size={14} />
-          Duplicate
+          {t.details.duplicate}
         </button>
       </div>
       <div className="facts" key={id}>
@@ -126,12 +128,12 @@ function SandboxDetails({
             </div>
           ))}
         </dl>
-        <table className="lab-vectors" aria-label="Position and velocity">
+        <table className="lab-vectors" aria-label={t.details.vectorsAria}>
           <thead>
             <tr>
-              <th scope="col">Axis</th>
-              <th scope="col">Position · Mm</th>
-              <th scope="col">Velocity · km/s</th>
+              <th scope="col">{t.details.axis}</th>
+              <th scope="col">{t.details.positionMm}</th>
+              <th scope="col">{t.details.velocityKms}</th>
             </tr>
           </thead>
           <tbody>
@@ -149,11 +151,11 @@ function SandboxDetails({
         </table>
         <button className="secondary wide" onClick={() => select(obj.id)}>
           <Crosshair size={16} />
-          Recenter camera
+          {t.details.recenter}
         </button>
         <button className="remove wide" onClick={() => remove(obj.id)}>
           <Trash2 size={15} />
-          Delete body
+          {t.details.deleteBody}
         </button>
       </div>
     </aside>
@@ -173,6 +175,21 @@ function ExploreDetails({
   frame: (shot: Shot) => void
   shot: Shot
 }) {
+  const { locale, t } = useI18n()
+  const fmt = (n: number, digits = 2) => formatNumber(locale, n, { maximumFractionDigits: digits })
+  const period = (d: number) =>
+    d > 730
+      ? formatMessage(t.details.years, { value: fmt(d / 365.256) })
+      : formatMessage(t.details.days, { value: fmt(d) })
+  const mass = (value: number) => {
+    const [a, b] = value.toExponential(3).split('e')
+    return (
+      <>
+        {formatNumber(locale, Number(a), { maximumFractionDigits: 3 })} × 10<sup>{Number(b)}</sup>{' '}
+        {t.units.kg}
+      </>
+    )
+  }
   const [open, setOpen] = useState(false)
   const sheet = useSheetHeight(sim, id)
   const p = bodies.find((b) => b.id === id)
@@ -182,81 +199,87 @@ function ExploreDetails({
   const shots: [Shot, string][] =
     id === 'earth'
       ? [
-          ['sunrise', 'Sunrise'],
-          ['night', 'Night side'],
-          ['pair', 'Earth + Moon'],
+          ['sunrise', t.details.shots.sunrise],
+          ['night', t.details.shots.night],
+          ['pair', t.details.shots.pair],
         ]
       : id === 'sun'
-        ? [['corona', 'Corona']]
+        ? [['corona', t.details.shots.corona]]
         : id === 'saturn'
           ? [
-              ['ring', 'Rings'],
-              ['system', 'Moons'],
+              ['ring', t.details.shots.ring],
+              ['system', t.details.shots.system],
             ]
           : moons.length
             ? [
-                ['horizon', 'Limb'],
-                ['system', 'Moons'],
+                ['horizon', t.details.shots.horizon],
+                ['system', t.details.shots.system],
               ]
             : [
-                ['horizon', 'Limb'],
-                ['polar', 'Polar view'],
+                ['horizon', t.details.shots.horizon],
+                ['polar', t.details.shots.polar],
               ]
   const idx = bodies.findIndex((b) => b.id === id)
   function cycle(d: number) {
     select(bodies[(idx + d + bodies.length) % bodies.length].id)
   }
   const data = [
-    ['Mass', mass(p.mass)],
-    ['Diameter', fmt(p.diameter) + ' km'],
+    [t.details.mass, mass(p.mass)],
+    [t.details.diameter, fmt(p.diameter) + ' ' + t.units.km],
     ...(p.period
       ? [
           [
-            parent ? 'Mean ' + parent.name + ' distance' : 'Mean Sun distance',
-            parent ? fmt(p.distance * AU_KM, 0) + ' km' : fmt(p.distance, 3) + ' AU',
+            parent
+              ? formatMessage(t.details.meanParentDistance, {
+                  name: bodyName(locale, parent.id, parent.name),
+                })
+              : t.details.meanSunDistance,
+            parent
+              ? fmt(p.distance * AU_KM, 0) + ' ' + t.units.km
+              : fmt(p.distance, 3) + ' ' + t.units.au,
           ],
-          ['Orbital period', period(p.period)],
+          [t.details.orbitalPeriod, period(p.period)],
         ]
       : []),
     [
-      'Rotation period',
+      t.details.rotationPeriod,
       Math.abs(p.rotation) > 48
-        ? fmt(Math.abs(p.rotation) / 24) + ' days'
-        : fmt(Math.abs(p.rotation)) + ' h',
+        ? formatMessage(t.details.days, { value: fmt(Math.abs(p.rotation) / 24) })
+        : formatMessage(t.details.hours, { value: fmt(Math.abs(p.rotation)) }),
     ],
-    ['Axial tilt', id === 'halley' || id === 'eris' ? 'Uncertain' : fmt(p.tilt) + '°'],
-    ['Gravity', fmt(p.gravity, p.gravity < 0.1 ? 6 : 3) + ' m/s²'],
-    ['Mean temperature', id === 'halley' ? 'Variable' : fmt(p.temperature) + ' °C'],
-    ...(p.moons !== undefined ? [['Known moons', p.moons]] : []),
+    [t.details.axialTilt, id === 'halley' || id === 'eris' ? t.details.uncertain : fmt(p.tilt) + '°'],
+    [t.details.gravity, fmt(p.gravity, p.gravity < 0.1 ? 6 : 3) + ' ' + t.units.ms2],
+    [t.details.meanTemperature, id === 'halley' ? t.details.variable : fmt(p.temperature) + ' °C'],
+    ...(p.moons !== undefined ? [[t.details.knownMoons, fmt(p.moons, 0)]] : []),
   ]
   return (
     <aside ref={sheet} className={'details glass ' + (open ? 'expanded' : '')}>
       <div className="heading">
         <span className="eyebrow">
           <i style={{ background: p.color }} />
-          {p.kind}
+          {bodyKind(locale, p.kind)}
         </span>
         <IconButton
           className="expand"
-          title={open ? 'Collapse details' : 'Expand details'}
+          title={open ? t.details.collapse : t.details.expand}
           onClick={() => setOpen(!open)}
         >
           {open ? <ChevronDown /> : <ChevronUp />}
         </IconButton>
-        <Close close={() => select(null)} title="Close details and return to overview" />
+        <Close close={() => select(null)} title={t.details.closeAndOverview} />
       </div>
       <div className="heading planet-title">
-        <h1>{p.name}</h1>
-        <IconButton title="Previous body" onClick={() => cycle(-1)}>
+        <h1>{bodyName(locale, p.id, p.name)}</h1>
+        <IconButton title={t.details.previousBody} onClick={() => cycle(-1)}>
           <ArrowLeft size={17} />
         </IconButton>
-        <IconButton title="Next body" onClick={() => cycle(1)}>
+        <IconButton title={t.details.nextBody} onClick={() => cycle(1)}>
           <ArrowRight size={17} />
         </IconButton>
       </div>
       <div className="shot-switch">
         <button aria-pressed={shot === 'default'} onClick={() => frame('default')}>
-          Globe
+          {t.details.globe}
         </button>
         {shots.map(([view, name]) => (
           <button key={view} aria-pressed={shot === view} onClick={() => frame(view)}>
@@ -270,12 +293,12 @@ function ExploreDetails({
             {(parent ? [parent] : moons).map((b) => (
               <button key={b.id} onClick={() => select(b.id)}>
                 <Thumb id={b.id} />
-                {b.name}
+                {bodyName(locale, b.id, b.name)}
               </button>
             ))}
           </div>
         )}
-        <p>{p.description}</p>
+        <p>{bodyDescription(locale, p.id, p.description)}</p>
         <dl>
           {data.map(([label, value]) => (
             <div key={String(label)}>
@@ -284,11 +307,11 @@ function ExploreDetails({
             </div>
           ))}
         </dl>
-        {p.id === 'sun' && <p className="note">Solar activity is an artistic simulation.</p>}
-        {p.rotation < 0 && <p className="note">Rotation is retrograde.</p>}
+        {p.id === 'sun' && <p className="note">{t.details.sunNote}</p>}
+        {p.rotation < 0 && <p className="note">{t.details.retrogradeNote}</p>}
         <button className="secondary wide" onClick={() => select(p.id)}>
           <Crosshair size={16} />
-          Recenter camera
+          {t.details.recenter}
         </button>
       </div>
     </aside>

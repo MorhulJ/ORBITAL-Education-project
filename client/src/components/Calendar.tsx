@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DAY, epoch, supportsDate, type Simulation } from '../state/model'
+import { useI18n } from '../i18n/context'
 import { Modal } from './Elements'
 import { Clock3 } from 'lucide-react'
 
@@ -13,6 +14,7 @@ export function Calendar({
   apply: (days: number, dated: boolean) => void
   close: () => void
 }) {
+  const { t } = useI18n()
   const [stamp, setStamp] = useState(() => epoch + Math.round(sim.days * DAY))
   const [date, setDate] = useState(() => datePart(stamp))
   const [time, setTime] = useState(() => new Date(stamp).toISOString().slice(11, 19))
@@ -34,7 +36,7 @@ export function Calendar({
     jump(+d)
   }
   return (
-    <Modal title="Simulation calendar" close={close}>
+    <Modal title={t.calendar.title} close={close} closeTitle={t.shortcuts.close}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -43,7 +45,7 @@ export function Calendar({
       >
         <div className="grid date-edit">
           <label>
-            Date
+            {t.calendar.date}
             <input
               type="date"
               min="1000-01-01"
@@ -54,7 +56,7 @@ export function Calendar({
             />
           </label>
           <label>
-            Time · UTC
+            {t.calendar.timeUtc}
             <input
               type="time"
               required
@@ -73,14 +75,14 @@ export function Calendar({
               onClick={() => (n ? step(n) : jump(Date.now()))}
             >
               {!n && <Clock3 size={14} />}
-              {['−1 yr', '−1 d', 'Now', '+1 d', '+1 yr'][i]}
+              {t.calendar.steps[i]}
             </button>
           ))}
         </div>
-        <h3>Planetary positions</h3>
+        <h3>{t.calendar.planetaryPositions}</h3>
         <div className="choice">
           <button type="button" aria-pressed={!allowed || !dated} onClick={() => setDated(false)}>
-            Illustrative
+            {t.calendar.illustrative}
           </button>
           <button
             type="button"
@@ -88,22 +90,22 @@ export function Calendar({
             aria-pressed={allowed && dated}
             onClick={() => setDated(true)}
           >
-            By date
+            {t.calendar.byDate}
           </button>
         </div>
         <p className="note">
           {!allowed
-            ? 'Date-based orbits are available for 1800–2050. Outside this range, starting positions are illustrative.'
+            ? t.calendar.outOfRangeNote
             : dated
-              ? 'Approximate positions for the eight planets using JPL orbital elements, 1800–2050. Moons and smaller objects remain illustrative.'
-              : 'Designed starting positions with Keplerian motion. Choose By date for approximate planetary positions.'}
+              ? t.calendar.datedNote
+              : t.calendar.illustrativeNote}
         </p>
         <div className="actions">
           <button type="button" className="secondary" onClick={close}>
-            Cancel
+            {t.calendar.cancel}
           </button>
           <button className="primary" disabled={!valid}>
-            Go to date
+            {t.calendar.goToDate}
           </button>
         </div>
       </form>

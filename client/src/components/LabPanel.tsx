@@ -3,11 +3,12 @@ import { Download, Upload, Save, Trash2, FolderOpen } from 'lucide-react'
 import { STEP, measure, parseSnapshot, type ScenarioSnapshot, type Vec3 } from '../physics'
 import type { Simulation } from '../state/model'
 import { useSimSelector, useSimSnapshot } from '../hooks/useSimulation'
+import { formatMessage, formatNumber, pluralize, translateError } from '../i18n'
+import { useI18n } from '../i18n/context'
 import { Close, IconButton } from './Elements'
 import '../styles/sandbox.css'
 
-const units = { kinetic: 'Kinetic', potential: 'Potential', energy: 'Mechanical' }
-type Metric = keyof typeof units
+type Metric = 'kinetic' | 'potential' | 'energy'
 function scientific(n: number) {
   return n === 0 ? '0' : n.toExponential(3).replace('e+', 'e')
 }
@@ -16,6 +17,7 @@ function xyz(v: Vec3) {
 }
 
 function Science({ sim }: { sim: Simulation }) {
+  const { locale, t } = useI18n()
   const { sandbox: s } = sim
   const [metric, setMetric] = useState<Metric>('energy')
   useSimSnapshot(sim, 'telemetry')
@@ -24,13 +26,16 @@ function Science({ sim }: { sim: Simulation }) {
   const trails = useSimSelector(sim, 'settings', (st) => st.trails)
   const orbits = useSimSelector(sim, 'settings', (st) => st.orbits)
 
+  const units: Record<Metric, string> = {
+    kinetic: t.lab.kinetic,
+    potential: t.lab.potential,
+    energy: t.lab.energy,
+  }
   const state = measure(s.bodies)
   const drift =
     s.initialEnergy !== 0 ? ((state.energy - s.initialEnergy) / Math.abs(s.initialEnergy)) * 100 : null
   const data = s.samples.map((p) => p[metric])
   if (s.samples.at(-1)?.time !== s.time) data.push(state[metric])
-  // Keep tiny numerical variations visually small for a stable orbit.
-  // A minimum vertical span also keeps the two axis labels distinguishable.
   const margin = Math.max(0, Math.abs(data[0]) * 0.0001 - (Math.max(...data) - Math.min(...data))) / 2
   const low = Math.min(...data) - margin,
     high = Math.max(...data) + margin
@@ -45,33 +50,37 @@ function Science({ sim }: { sim: Simulation }) {
     )
     .join(' ')
   const switches = [
-    ['velocity', 'Velocity vectors', '#81d5ff'],
-    ['acceleration', 'Acceleration vectors', '#ef9f88'],
-    ['center', 'Center of mass', '#ffc071'],
-    ['trails', 'Trails · solid'],
-    ['orbits', 'Predictions · dashed'],
+    ['velocity', t.lab.overlayVelocity, '#81d5ff'],
+    ['acceleration', t.lab.overlayAcceleration, '#ef9f88'],
+    ['center', t.lab.overlayCenter, '#ffc071'],
+    ['trails', t.lab.overlayTrails],
+    ['orbits', t.lab.overlayOrbits],
   ] as const
+  const bodyLabel = pluralize(locale, s.bodies.length, t.plurals.body)
   return (
     <>
       <div className="lab-caption">
         <span>
-          {s.bodies.length} {s.bodies.length === 1 ? 'body' : 'bodies'}
+          {s.bodies.length} {bodyLabel}
         </span>
         <span>
-          Step {Number((STEP / s.substeps).toPrecision(4))} s {s.substeps > 1 ? '× ' + s.substeps : ''}
+          {formatMessage(t.lab.step, { step: Number((STEP / s.substeps).toPrecision(4)) })}{' '}
+          {s.substeps > 1 ? '× ' + s.substeps : ''}
         </span>
       </div>
       <dl className="lab-metrics">
         {(Object.keys(units) as Metric[]).map((k) => (
           <div key={k}>
-            <dt>{units[k]} energy</dt>
-            <dd>{scientific(state[k])} J</dd>
+            <dt>{formatMessage(t.lab.energySuffix, { metric: units[k] })}</dt>
+            <dd>
+              {scientific(state[k])} {t.units.j}
+            </dd>
           </div>
         ))}
         <div>
-          <dt>Energy drift</dt>
-          <dd title="Signed change relative to absolute starting energy">
-            {drift === null ? 'Undefined' : drift === 0 ? '0%' : Number(drift.toPrecision(3)) + '%'}
+          <dt>{t.lab.energyDrift}</dt>
+          <dd title={t.lab.driftTitle}>
+            {drift === null ? t.lab.undefined : drift === 0 ? '0%' : Number(drift.toPrecision(3)) + '%'}
           </dd>
         </div>
       </dl>
@@ -84,10 +93,18 @@ function Science({ sim }: { sim: Simulation }) {
       </div>
       <div className="lab-chart">
         <div className="lab-caption">
-          <span>{high.toPrecision(6)} J</span>
-          <span>{age ? 'Last ' + age.toLocaleString('en-US') + ' s' : 'Start'}</span>
+          <span>
+            {high.toPrecision(6)} {t.units.j}
+          </span>
+          <span>
+            {age ? formatMessage(t.lab.lastSeconds, { age: formatNumber(locale, age) }) : t.lab.start}
+          </span>
         </div>
-        <svg viewBox="0 0 260 54" role="img" aria-label={units[metric] + ' energy over time, in joules'}>
+        <svg
+          viewBox="0 0 260 54"
+          role="img"
+          aria-label={formatMessage(t.lab.chartAria, { metric: units[metric] })}
+        >
           <path d="M0 3H260 M0 27H260 M0 51H260" stroke="#8598b343" strokeDasharray="3 4" />
           {data.length > 1 ? (
             <polyline points={points} fill="none" stroke="var(--gold)" strokeWidth="1.5" />
@@ -96,25 +113,31 @@ function Science({ sim }: { sim: Simulation }) {
           )}
         </svg>
         <div className="lab-caption">
-          <span>{low.toPrecision(6)} J</span>
-          <span>{paused ? 'Paused' : 'Now'}</span>
+          <span>
+            {low.toPrecision(6)} {t.units.j}
+          </span>
+          <span>{paused ? t.lab.paused : t.lab.now}</span>
         </div>
       </div>
       <dl className="lab-metrics lab-magnitude">
-        <div title={'XYZ in kg·m/s (' + xyz(state.momentum) + ')'}>
-          <dt>Linear |p|</dt>
-          <dd>{scientific(Math.hypot(...state.momentum))} kg·m/s</dd>
+        <div title={'XYZ (' + t.units.kgms + '): ' + xyz(state.momentum)}>
+          <dt>{t.lab.linearMomentum}</dt>
+          <dd>
+            {scientific(Math.hypot(...state.momentum))} {t.units.kgms}
+          </dd>
         </div>
-        <div title={'XYZ in kg·m²/s (' + xyz(state.angular) + ')'}>
-          <dt>Angular |L|</dt>
-          <dd>{scientific(Math.hypot(...state.angular))} kg·m²/s</dd>
+        <div title={'XYZ (' + t.units.kgm2s + '): ' + xyz(state.angular)}>
+          <dt>{t.lab.angularMomentum}</dt>
+          <dd>
+            {scientific(Math.hypot(...state.angular))} {t.units.kgm2s}
+          </dd>
         </div>
         <div>
-          <dt>Center of mass · XYZ (Mm)</dt>
-          <dd>{s.bodies.length ? '(' + xyz(state.center) + ')' : 'Undefined'}</dd>
+          <dt>{t.lab.centerOfMass}</dt>
+          <dd>{s.bodies.length ? '(' + xyz(state.center) + ')' : t.lab.undefined}</dd>
         </div>
       </dl>
-      <h3>Scene overlays</h3>
+      <h3>{t.lab.sceneOverlays}</h3>
       {switches.map(([key, label, color]) => {
         const checked = key === 'trails' ? trails : key === 'orbits' ? orbits : overlays[key]
         return (
@@ -133,9 +156,7 @@ function Science({ sim }: { sim: Simulation }) {
           </button>
         )
       })}
-      <p className="note">
-        Energy drift includes collision losses. Loading or editing a system resets the reference energy.
-      </p>
+      <p className="note">{t.lab.energyNote}</p>
     </>
   )
 }
@@ -147,6 +168,7 @@ function readSaved(): ScenarioSnapshot[] {
   return data.map(parseSnapshot)
 }
 function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => void }) {
+  const { locale, t } = useI18n()
   const [name, setName] = useState(sim.sandbox.scenarioName)
   const file = useRef<HTMLInputElement>(null)
   const [saved, setSaved] = useState<ScenarioSnapshot[] | null>(() => {
@@ -167,9 +189,7 @@ function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => voi
       action()
     } catch (e) {
       setError(
-        e instanceof SyntaxError
-          ? 'The file is not valid JSON. Choose an exported ORBITAL system.'
-          : (e as Error).message,
+        e instanceof SyntaxError ? t.lab.invalidJson : translateError(locale, (e as Error).message),
       )
     }
   }
@@ -195,9 +215,7 @@ function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => voi
   }
   return (
     <>
-      <p className="note">
-        Capture current positions and velocities. Restoring a system starts a new clock.
-      </p>
+      <p className="note">{t.lab.filesNote}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -205,13 +223,13 @@ function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => voi
             const data = sim.sandbox.snapshot(name)
             const all = readSaved().filter((d) => d.name !== data.name)
             save([data, ...all])
-            setMessage('Saved on this device.')
+            setMessage(t.lab.savedToast)
           })
         }}
       >
         <div className="grid">
           <label>
-            System name
+            {t.lab.systemName}
             <input
               value={name}
               onChange={(e) => {
@@ -225,61 +243,61 @@ function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => voi
         </div>
         <button className="primary wide" disabled={!saved}>
           <Save size={16} />
-          {saved?.some((r) => r.name === name.trim()) ? 'Replace saved system' : 'Save locally'}
+          {saved?.some((r) => r.name === name.trim()) ? t.lab.replaceSaved : t.lab.saveLocally}
         </button>
       </form>
       <div className="lab-suggestions">
         <button className="secondary" onClick={() => run(exportFile)}>
           <Download size={15} />
-          Export JSON
+          {t.lab.exportJson}
         </button>
         <input
           ref={file}
           type="file"
           accept=".json,application/json"
           hidden
-          aria-label="System JSON"
+          aria-label={t.lab.systemJsonAria}
           onChange={async (e) => {
             const f = e.target.files?.[0]
             e.target.value = ''
             if (!f) return
             if (f.size > 100000) {
-              setError('Choose a system file under 100 kB.')
+              setError(t.lab.fileTooLarge)
               return
             }
             try {
               const text = await f.text()
               if (file.current) run(() => restore(parseSnapshot(JSON.parse(text))))
             } catch {
-              setError('Could not read this file.')
+              setError(t.lab.fileReadError)
             }
           }}
         />
         <button className="secondary" onClick={() => file.current?.click()}>
           <Upload size={15} />
-          Import JSON
+          {t.lab.importJson}
         </button>
       </div>
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
-      <h3>On this device</h3>
+      <h3>{t.lab.savedOnDevice}</h3>
       {!saved ? (
-        <p className="note">Local storage is unavailable. Use JSON files to keep your systems.</p>
+        <p className="note">{t.lab.storageUnavailable}</p>
       ) : !saved.length ? (
-        <p className="empty">No saved systems yet.</p>
+        <p className="empty">{t.lab.noSavedSystems}</p>
       ) : (
         saved.map((r) => (
           <div className="lab-saved" key={r.name}>
             <button
               className="lab-restore"
-              title={'Restore ' + r.name}
+              title={formatMessage(t.lab.restorePrefix, { name: r.name })}
               onClick={() => run(() => restore(r))}
             >
               <FolderOpen size={16} />
               <span>
                 {r.name}
                 <small>
-                  {r.bodies.length} {r.bodies.length === 1 ? 'body' : 'bodies'}
+                  {r.bodies.length} {pluralize(locale, r.bodies.length, t.plurals.body)}
                 </small>
               </span>
             </button>
@@ -288,10 +306,13 @@ function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => voi
                 className="remove"
                 onClick={() => run(() => save(readSaved().filter((s) => s.name !== r.name)))}
               >
-                Delete?
+                {t.lab.confirmDelete}
               </button>
             ) : (
-              <IconButton title={'Delete ' + r.name} onClick={() => setRemove(r.name)}>
+              <IconButton
+                title={formatMessage(t.lab.deletePrefix, { name: r.name })}
+                onClick={() => setRemove(r.name)}
+              >
                 <Trash2 size={16} />
               </IconButton>
             )}
@@ -313,12 +334,13 @@ export function LabPanel({
   close: () => void
   loaded: (name: string) => void
 }) {
-  const title = tab === 'science' ? 'Measurements' : 'Saved systems'
+  const { t } = useI18n()
+  const title = tab === 'science' ? t.lab.measurementsTitle : t.lab.savedTitle
   return (
     <section className="glass lab-panel" aria-label={title}>
       <div className="heading">
         <h2>{title}</h2>
-        <Close close={close} />
+        <Close close={close} title={t.shortcuts.close} />
       </div>
       <div className="lab-scroll">
         {tab === 'science' ? <Science sim={sim} /> : <Files sim={sim} loaded={loaded} />}

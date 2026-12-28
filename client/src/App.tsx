@@ -5,6 +5,7 @@ import { FlightTools, PhotoTools } from './components/CameraTools'
 import { Controls } from './components/Controls'
 import { SettingsPanel, Shortcuts } from './components/Settings'
 import { useSimSelector } from './hooks/useSimulation'
+import { useI18n } from './i18n/context'
 import { AppHeader, StatusBar, ViewTools, useGlobalShortcuts } from './app/AppChrome'
 import { LoadingOverlay, SceneHost } from './app/SceneHost'
 import { APP_ROUTES, modeForPath, normalizeBasename, stripBasename } from './app/routes'
@@ -27,6 +28,7 @@ function ModeRouteSync() {
 
 function PersistentShell() {
   const runtime = useOrbitalRuntime()
+  const { t } = useI18n()
   const {
     sim,
     worldRef,
@@ -69,14 +71,14 @@ function PersistentShell() {
           {!selected && !flight && !sciencePanel && <ViewTools />}
           <button
             className="help"
-            title="Controls and keyboard shortcuts (?)"
+            title={t.nav.controlsTitle}
             onClick={() => {
               sim.sciencePanel = false
               setPanel('help')
             }}
           >
             <Keyboard size={18} />
-            <span>Controls</span>
+            <span>{t.nav.controls}</span>
           </button>
           <Controls
             key={'time-' + modeValue}

@@ -15,9 +15,9 @@ export function IconButton({
     </button>
   )
 }
-export function Close({ close, title = 'Close' }: { close: () => void; title?: string }) {
+export function Close({ close, title }: { close: () => void; title?: string }) {
   return (
-    <IconButton title={title} onClick={close}>
+    <IconButton title={title ?? 'Close'} onClick={close}>
       <X size={18} />
     </IconButton>
   )
@@ -25,10 +25,12 @@ export function Close({ close, title = 'Close' }: { close: () => void; title?: s
 export function Modal({
   title,
   close,
+  closeTitle,
   children,
 }: {
   title: string
   close: () => void
+  closeTitle?: string
   children: ReactNode
 }) {
   return (
@@ -41,7 +43,7 @@ export function Modal({
       <section className="glass modal" aria-label={title} role="dialog" aria-modal="true">
         <div className="heading">
           <h2>{title}</h2>
-          <Close close={close} />
+          <Close close={close} title={closeTitle} />
         </div>
         {children}
       </section>
