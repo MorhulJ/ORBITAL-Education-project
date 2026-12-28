@@ -2,14 +2,40 @@
 
 A 3D solar system explorer and Newtonian gravity sandbox built with React, TypeScript, Vite, Three.js and GLSL. Compare eight views in the [before and after gallery](comparison/index.html) or see the [Saturn photo exported from the app](comparison/saturn-photo.png).
 
-## Local launch
+## Run the simulator
 
-Use Node.js 22.12+ or 24 and a browser with WebGL 2. From the project folder run `npm ci`, then `npm run dev`. Open [ORBITAL](http://127.0.0.1:5174/) or use the URL Vite prints if that port is in use. The fonts, icon artwork, sky and planet maps are local.
+Open the repository folder in VS Code. Use Node.js 24 and a browser with WebGL 2. From the repository root run
 
-- `npm test` runs the deterministic orbit, physics and clock tests.
-- `npm run build` type-checks the app and creates a static build in `dist/`.
-- `npm run preview` serves the production build locally. For deployment, serve `dist/` at the site root.
-- `npm run format` formats source files and tests.
+```sh
+cd client
+npm ci
+npm run dev
+```
+
+Open [ORBITAL locally](http://127.0.0.1:5174/ORBITAL-Education-project/) or the URL Vite prints. On Windows use `npm.cmd` if PowerShell blocks npm scripts. Keep the same origin to access existing browser saves. The client needs no API, database or keys.
+
+In `client/`, run `npm test` for the simulation suite and `npm run test:architecture` for import boundaries and the science type check. `npm run build` type-checks and builds. `npm run preview` serves the result. `npm run format` rewrites the configured sources and tests. CI deploys only `client/dist/` under `/ORBITAL-Education-project/` on GitHub Pages.
+
+## Server
+
+The separate .NET 10 Minimal API is a foundation. There are no accounts or connected classrooms yet. In a second terminal from the repository root run
+
+```sh
+cd server
+dotnet restore Orbital.sln
+dotnet build Orbital.sln -c Release --no-restore
+dotnet test Orbital.sln -c Release --no-build
+dotnet run --project src/Orbital.Api -c Release --no-build --urls http://127.0.0.1:5088
+```
+
+Check [process liveness](http://127.0.0.1:5088/api/health). Open `server/Orbital.sln` in a .NET IDE if desired. The server directory selects the SDK through global.json.
+
+## Project guide
+
+- [Requirements](docs/TZ.md), [plan](PLAN.md), [progress](PROGRESS.md)
+- [Architecture](docs/ARCHITECTURE.md), [accepted decisions](docs/adr/), [API](docs/API.md)
+- [Development rules](AGENTS.md), [review workflows](docs/PROMPTS.md), [AI assistance](docs/AI-USAGE.md)
+- [Historical verification](VERIFICATION.md), [MIT license for the project code](LICENSE). Third-party content retains its independent licenses.
 
 ## Explore
 
@@ -45,16 +71,16 @@ Drag in **Position** or **Velocity** to update the XZ coordinates. Use the numer
 
 | Path | Responsibility |
 | --- | --- |
-| `src/data/` | Physical properties and Keplerian position solver |
-| `src/state/model.ts` | Simulation rates, clocks, mode and settings |
-| `src/scene/world.ts` | Frame loop, visibility, projected labels, hit testing and resource lifetime |
-| `src/scene/solar.ts`, `surfaces/` and `sky.ts` | Instanced belt, orbit geometry, local texture fallbacks, stellar and planetary shading |
-| `src/controls/` | Damped orbit controls, responsive framing, tracking, transfers and swept-sphere flight |
-| `src/scene/photo.ts`, `resolution.ts` | Exposure pass, PNG capture and adaptive pixel budget |
-| `src/physics/` | Newtonian acceleration, fixed steps, contact handling, history and forecasts |
-| `src/scene/lab.ts` | Sandbox meshes, collision flashes and trajectory rendering |
-| `src/components/`, `src/App.tsx` and `src/styles/` | Responsive React controls, catalogue, editor and information panels |
+| `client/src/data/` | Physical properties and Keplerian position solver |
+| `client/src/state/model.ts` | Simulation rates, clocks, mode and settings |
+| `client/src/scene/world.ts` | Frame loop, visibility, projected labels, hit testing and resource lifetime |
+| `client/src/scene/solar.ts`, `client/src/scene/surfaces/` and `client/src/scene/sky.ts` | Instanced belt, orbit geometry, local texture fallbacks, stellar and planetary shading |
+| `client/src/controls/` | Damped orbit controls, responsive framing, tracking, transfers and swept-sphere flight |
+| `client/src/scene/photo.ts`, `client/src/scene/resolution.ts` | Exposure pass, PNG capture and adaptive pixel budget |
+| `client/src/physics/` | Newtonian acceleration, fixed steps, contact handling, history and forecasts |
+| `client/src/scene/lab.ts` | Sandbox meshes, collision flashes and trajectory rendering |
+| `client/src/components/`, `client/src/App.tsx` and `client/src/styles/` | Responsive React controls, catalogue, editor and information panels |
 
 ## Imagery
 
-Planetary textures and the Milky Way panorama come from [Solar System Scope](https://www.solarsystemscope.com/textures/) by INOVE, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mars and Moon relief use NASA MOLA and LOLA data. Additional small bodies use procedural illustrations. See [artwork credits and modifications](public/textures/credits.txt). Keep this attribution with redistributed assets.
+Planetary textures and the Milky Way panorama come from [Solar System Scope](https://www.solarsystemscope.com/textures/) by INOVE, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mars and Moon relief use NASA MOLA and LOLA data. Additional small bodies use procedural illustrations. See [artwork credits and modifications](client/public/textures/credits.txt). Keep this attribution with redistributed assets.
