@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070a10" />
+    <title>ORBITAL 2.0 — Solar System Explorer</title>
+    <script>
+      ;(function () {
+        var base = '/ORBITAL-Education-project/'
+        var loc = window.location
+        if (loc.pathname.indexOf(base) !== 0) {
+          loc.replace(base)
+          return
+        }
+        var route = loc.pathname.slice(base.length - 1) || '/'
+        var params = new URLSearchParams(loc.search)
+        params.set('__orbital_route', route)
+        loc.replace(base + '?' + params.toString() + loc.hash)
+      })()
+    </script>
+  </head>
+  <body style="margin: 0; background: #040609"></body>
+</html>

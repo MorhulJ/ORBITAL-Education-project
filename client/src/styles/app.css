@@ -258,7 +258,8 @@ nav {
   height: 100%;
   gap: 30px;
 }
-nav button {
+nav button,
+nav a {
   height: 100%;
   padding: 0 9px;
   border-radius: 0;
@@ -266,14 +267,26 @@ nav button {
   position: relative;
   font-size: 14px;
   gap: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: color 0.16s;
 }
-nav button:hover {
+nav button:hover,
+nav a:hover {
   background: none;
+  color: white;
 }
-nav button[aria-pressed='true'] {
+nav button[aria-pressed='true'],
+nav a[aria-current='page'] {
   color: var(--gold);
 }
-nav button[aria-pressed='true']::after {
+nav button[aria-pressed='true']::after,
+nav a[aria-current='page']::after {
   content: '';
   position: absolute;
   inset: auto 0 -1px;
@@ -1112,7 +1125,8 @@ fieldset .grid {
   .speed {
     gap: 4px;
   }
-  nav button {
+  nav button,
+  nav a {
     gap: 5px;
     font-size: 13px;
   }
@@ -1142,7 +1156,8 @@ fieldset .grid {
   nav {
     gap: 9px;
   }
-  nav button {
+  nav button,
+  nav a {
     padding: 0 5px;
   }
   nav svg {
