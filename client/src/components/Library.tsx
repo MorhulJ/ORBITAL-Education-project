@@ -21,6 +21,8 @@ import { bodies } from '../data/astronomy'
 import { scenarios, limits } from '../physics'
 import type { Simulation } from '../state/model'
 import { useSimSelector, useSimSnapshot } from '../hooks/useSimulation'
+import { bodyKind, bodyName, formatMessage, scenarioText } from '../i18n'
+import { useI18n } from '../i18n/context'
 import { IconButton, Thumb } from './Elements'
 const presetIcons = {
   orbit: Orbit,
@@ -39,6 +41,7 @@ interface Props {
   preset: (id: string) => void
 }
 export function Library({ sim, collapse, select, add, preset, open }: Props) {
+  const { locale, t } = useI18n()
   const [query, setQuery] = useState('')
   const lab = useSimSelector(sim, 'shell', (s) => s.inLab)
   const selected = useSimSelector(sim, 'shell', (s) => s.selected)
@@ -55,32 +58,40 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
   }, [selected, lab])
   const toggle = (id: string) =>
     setExpanded(expanded.includes(id) ? expanded.filter((x) => x !== id) : [...expanded, id])
+  const normalizedQuery = query.trim().toLowerCase()
   const items = lab
     ? roster.bodies
-    : bodies.filter((b) => (b.name + ' ' + b.kind).toLowerCase().includes(query.trim().toLowerCase()))
+    : bodies.filter((b) => {
+        const localName = bodyName(locale, b.id, b.name)
+        const localKind = bodyKind(locale, b.kind)
+        return (localName + ' ' + localKind + ' ' + b.name + ' ' + b.kind)
+          .toLowerCase()
+          .includes(normalizedQuery)
+      })
   function row(b: { id: string; name: string; color: string }, child = false) {
+    const displayName = lab ? b.name : bodyName(locale, b.id, b.name)
     return (
       <button
         className={'body-row ' + (child ? 'satellite' : '')}
         key={b.id}
         onClick={() => select(b.id)}
         aria-pressed={selected === b.id}
-        title={'Focus on ' + b.name}
+        title={formatMessage(t.library.focusOn, { name: displayName })}
       >
         {child && <CornerDownRight size={14} />}
         <span className="thumb-wrap">
           <Thumb id={b.id} color={lab ? b.color : undefined} />
         </span>
-        <span className="objname">{b.name}</span>
+        <span className="objname">{displayName}</span>
         {selected === b.id && <Scan size={16} />}
       </button>
     )
   }
   return (
-    <aside className={'library glass ' + (lab ? 'lab' : '')} aria-label="Object browser">
+    <aside className={'library glass ' + (lab ? 'lab' : '')} aria-label={t.library.aria}>
       <div className="heading">
-        <h2>{lab ? 'Scenarios' : 'Solar system'}</h2>
-        <IconButton title="Hide sidebar" onClick={collapse}>
+        <h2>{lab ? t.library.scenarios : t.library.solarSystem}</h2>
+        <IconButton title={t.library.hideSidebar} onClick={collapse}>
           <PanelLeftClose size={17} />
         </IconButton>
       </div>
@@ -88,15 +99,16 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
         <div className="presets">
           {scenarios.map((scenario) => {
             const Icon = presetIcons[scenario.id as keyof typeof presetIcons]
+            const text = scenarioText(locale, scenario.id, scenario.name, scenario.description)
             return (
               <button
                 key={scenario.id}
-                title={scenario.description}
+                title={text.description}
                 aria-pressed={roster.scenarioId === scenario.id}
                 onClick={() => preset(scenario.id)}
               >
                 <Icon size={17} />
-                {scenario.name}
+                {text.name}
               </button>
             )
           })}
@@ -107,8 +119,8 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
           <input
             type="search"
             id="search"
-            placeholder="Search bodies"
-            aria-label="Search bodies"
+            placeholder={t.library.searchPlaceholder}
+            aria-label={t.library.searchAria}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -120,7 +132,7 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
             }}
           />
           {query ? (
-            <button aria-label="Clear search" onClick={() => setQuery('')}>
+            <button aria-label={t.library.clearSearch} onClick={() => setQuery('')}>
               <X size={14} />
             </button>
           ) : (
@@ -130,15 +142,15 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
       )}
       {lab && (
         <div className="heading lab-list-title">
-          <h3>Bodies · {items.length}</h3>
+          <h3>{formatMessage(t.library.bodiesHeading, { count: items.length })}</h3>
           <button
             className="goldlink"
             disabled={items.length >= limits.count}
-            title={items.length >= limits.count ? 'Remove a body first' : 'Add a body'}
+            title={items.length >= limits.count ? t.library.addBodyFull : t.library.addBody}
             onClick={add}
           >
             <Plus size={16} />
-            Add body
+            {t.library.addBody}
           </button>
         </div>
       )}
@@ -159,7 +171,9 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
                       {!!moons.length && (
                         <IconButton
                           className="show-moons"
-                          title={b.name + ' satellites'}
+                          title={formatMessage(t.library.satellitesSuffix, {
+                            name: bodyName(locale, b.id, b.name),
+                          })}
                           aria-expanded={visible}
                           onClick={() => toggle(b.id)}
                         >
@@ -176,30 +190,28 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
               aria-expanded={expanded.includes('minor')}
               onClick={() => toggle('minor')}
             >
-              Dwarfs &amp; comets{' '}
+              {t.library.dwarfsAndComets}{' '}
               {expanded.includes('minor') ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
             </button>
             {expanded.includes('minor') &&
               bodies.filter((b) => groupOf(b.id) === 'minor').map((b) => row(b))}
           </>
         )}
-        {!items.length && (
-          <p className="empty">{lab ? 'Add a body to get started.' : 'No bodies found'}</p>
-        )}
+        {!items.length && <p className="empty">{lab ? t.library.emptyLab : t.library.emptySearch}</p>}
       </div>
       {lab && (
         <div className="lab-tools">
           <button onClick={() => open('science')}>
             <ChartNoAxesCombined size={16} />
-            Measurements
+            {t.library.measurements}
           </button>
           <button onClick={() => open('files')}>
             <FolderOpen size={16} />
-            Saved systems
+            {t.library.savedSystems}
           </button>
         </div>
       )}
-      {lab && <p className="note">Dashed lines predict motion. Bodies merge on contact.</p>}
+      {lab && <p className="note">{t.library.note}</p>}
     </aside>
   )
 }

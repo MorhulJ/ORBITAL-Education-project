@@ -19,11 +19,14 @@ import {
 import { publicAssetUrl } from '../assetUrl'
 import { IconButton } from '../components/Elements'
 import { useSimSelector } from '../hooks/useSimulation'
+import { formatMessage } from '../i18n'
+import { useI18n } from '../i18n/context'
 import { APP_ROUTES } from './routes'
 import { isNarrow, useOrbitalRuntime } from './runtime'
 
 export function AppHeader() {
   const runtime = useOrbitalRuntime()
+  const { t } = useI18n()
   const { sim, tour, panel, setPanel, startTour, toggleFlight, togglePhoto, fullscreen, isFullscreen } =
     runtime
   const lab = useSimSelector(sim, 'shell', (s) => s.inLab)
@@ -34,43 +37,43 @@ export function AppHeader() {
         <img src={publicAssetUrl('orbital.svg')} alt="" />
         ORBITAL<sup>2.0</sup>
       </div>
-      <nav aria-label="Primary modes">
+      <nav aria-label={t.nav.primaryModes}>
         <NavLink to={APP_ROUTES.explore}>
           <Compass />
-          Explore
+          {t.nav.explore}
         </NavLink>
         <NavLink to={APP_ROUTES.sandbox}>
           <Boxes />
-          Sandbox
+          {t.nav.sandbox}
         </NavLink>
       </nav>
       <div className="tools">
         {!lab && (
           <button
             className="tour"
-            aria-label={tour ? 'Stop cinematic tour' : 'Start cinematic tour'}
-            title={tour ? 'Stop cinematic tour' : 'Start cinematic tour'}
+            aria-label={tour ? t.nav.stopTourAria : t.nav.startTourAria}
+            title={tour ? t.nav.stopTourAria : t.nav.startTourAria}
             onClick={startTour}
           >
             {tour ? <Square size={14} fill="currentColor" /> : <Video size={16} />}
-            <span>{tour ? 'Stop tour' : 'Start tour'}</span>
+            <span>{tour ? t.nav.stopTour : t.nav.startTour}</span>
           </button>
         )}
         <IconButton
-          title={flight ? 'Return to orbit (G)' : 'Free flight (G)'}
+          title={flight ? t.nav.returnToOrbit : t.nav.freeFlight}
           aria-pressed={flight}
           onClick={toggleFlight}
         >
           <Navigation />
         </IconButton>
-        <IconButton title="Photo Mode (P)" onClick={togglePhoto}>
+        <IconButton title={t.nav.photoMode} onClick={togglePhoto}>
           <Camera />
         </IconButton>
-        <IconButton className="fullscreen-btn" title="Fullscreen (F)" onClick={fullscreen}>
+        <IconButton className="fullscreen-btn" title={t.nav.fullscreen} onClick={fullscreen}>
           {isFullscreen ? <Minimize /> : <Maximize />}
         </IconButton>
         <IconButton
-          title="Settings"
+          title={t.nav.settings}
           className="settings-btn"
           aria-pressed={panel === 'settings'}
           onClick={() => {
@@ -87,12 +90,14 @@ export function AppHeader() {
 
 function FpsReadout() {
   const { sim } = useOrbitalRuntime()
+  const { t } = useI18n()
   const fps = useSimSelector(sim, 'fps', (n) => n)
-  return <span>{fps} FPS</span>
+  return <span>{formatMessage(t.status.fps, { fps })}</span>
 }
 
 export function StatusBar() {
   const { sim, setPanel } = useOrbitalRuntime()
+  const { t } = useI18n()
   const lab = useSimSelector(sim, 'shell', (s) => s.inLab)
   const showFps = useSimSelector(sim, 'settings', (s) => s.fps)
   const realistic = useSimSelector(sim, 'settings', (s) => s.realistic)
@@ -100,13 +105,13 @@ export function StatusBar() {
     <div className="status">
       {showFps && <FpsReadout />}
       <button
-        title="Open display settings"
+        title={t.status.openSettings}
         onClick={() => {
           sim.sciencePanel = false
           setPanel('settings')
         }}
       >
-        {lab ? '1 Mm = 1,000 km' : realistic ? 'True scale' : 'Illustrated scale'}
+        {lab ? t.status.sandboxScale : realistic ? t.status.trueScale : t.status.illustratedScale}
       </button>
     </div>
   )
@@ -114,31 +119,32 @@ export function StatusBar() {
 
 export function ViewTools() {
   const { sim, worldRef, select, change } = useOrbitalRuntime()
+  const { t } = useI18n()
   const lab = useSimSelector(sim, 'shell', (s) => s.inLab)
   const orbits = useSimSelector(sim, 'settings', (s) => s.orbits)
   const labels = useSimSelector(sim, 'settings', (s) => s.labels)
   return (
-    <section className="viewtools glass" aria-label="View controls">
-      <IconButton title="Zoom in" onClick={() => worldRef.current?.rig.zoom(0.72)}>
+    <section className="viewtools glass" aria-label={t.viewTools.aria}>
+      <IconButton title={t.viewTools.zoomIn} onClick={() => worldRef.current?.rig.zoom(0.72)}>
         <Plus />
       </IconButton>
-      <IconButton title="Zoom out" onClick={() => worldRef.current?.rig.zoom(1.39)}>
+      <IconButton title={t.viewTools.zoomOut} onClick={() => worldRef.current?.rig.zoom(1.39)}>
         <Minus />
       </IconButton>
       <hr />
-      <IconButton title="Reset camera" onClick={() => select(null)}>
+      <IconButton title={t.viewTools.resetCamera} onClick={() => select(null)}>
         <Focus />
       </IconButton>
       <hr />
       <IconButton
-        title={lab ? 'Predicted paths (O)' : 'Orbit paths (O)'}
+        title={lab ? t.viewTools.predictedPaths : t.viewTools.orbitPaths}
         aria-pressed={orbits}
         onClick={() => change('orbits', !orbits)}
       >
         <Orbit />
       </IconButton>
       <IconButton
-        title="Body labels (L)"
+        title={t.viewTools.bodyLabels}
         aria-pressed={labels}
         onClick={() => change('labels', !labels)}
       >

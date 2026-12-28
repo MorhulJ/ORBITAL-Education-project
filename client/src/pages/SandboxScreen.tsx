@@ -5,9 +5,12 @@ import { IconButton } from '../components/Elements'
 import { LabPanel } from '../components/LabPanel'
 import { Library } from '../components/Library'
 import { useSimSelector } from '../hooks/useSimulation'
+import { formatMessage } from '../i18n'
+import { useI18n } from '../i18n/context'
 import { isNarrow, useOrbitalRuntime } from '../app/runtime'
 
 export function SandboxScreen() {
+  const { t } = useI18n()
   const {
     sim,
     worldRef,
@@ -45,14 +48,14 @@ export function SandboxScreen() {
               />
             ) : (
               <IconButton
-                title="Show sidebar"
+                title={t.nav.showSidebar}
                 className="open-sidebar glass"
                 onClick={() => sidebarTo(true)}
               >
                 {isNarrow() ? (
                   <>
                     <Menu />
-                    <span>Scenarios</span>
+                    <span>{t.nav.scenarios}</span>
                   </>
                 ) : (
                   <PanelLeftOpen />
@@ -80,7 +83,7 @@ export function SandboxScreen() {
               close={closePanel}
               loaded={(name) => {
                 select(null)
-                setMessage(name + ' loaded')
+                setMessage(formatMessage(t.lab.loadedToast, { name }))
               }}
             />
           )}
@@ -95,11 +98,10 @@ export function SandboxScreen() {
           close={closePanel}
           done={(id) => {
             const wasUpdate = !!draftRef.current.id && !draftRef.current.duplicate
+            const name = sim.sandbox.bodies.find((b) => b.id === id)?.name ?? ''
             closePanel()
             select(null)
-            setMessage(
-              sim.sandbox.bodies.find((b) => b.id === id)?.name + (wasUpdate ? ' updated' : ' added'),
-            )
+            setMessage(formatMessage(wasUpdate ? t.editor.updatedToast : t.editor.addedToast, { name }))
           }}
         />
       )}

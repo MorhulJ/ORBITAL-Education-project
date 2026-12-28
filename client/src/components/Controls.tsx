@@ -11,42 +11,39 @@ import {
   Clock3,
 } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
-import { Simulation, epoch, speedName } from '../state/model'
+import { Simulation, epoch } from '../state/model'
 import { useSimSnapshot } from '../hooks/useSimulation'
+import { formatSpeedName, formatUtcDate, formatUtcTime } from '../i18n'
+import { useI18n } from '../i18n/context'
 import { IconButton } from './Elements'
-const calendar = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'UTC',
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-})
+
 function time(seconds: number) {
   return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.floor(seconds) % 60]
     .map((n) => String(n).padStart(2, '0'))
     .join(':')
 }
 function ClockReadout({ sim, calendarOpen }: { sim: Simulation; calendarOpen: () => void }) {
+  const { locale, t } = useI18n()
   const clock = useSimSnapshot(sim, 'clock')
-  const date = new Date(epoch + clock.days * 86400000)
+  const ms = epoch + clock.days * 86400000
   return (
     <button
       disabled={clock.inLab}
       onClick={calendarOpen}
-      aria-label={clock.inLab ? 'Simulated time elapsed' : 'Simulation calendar (T)'}
+      aria-label={clock.inLab ? t.controls.elapsedAria : t.controls.calendarAria}
       className="date"
       title={
         clock.inLab
-          ? 'Simulated time elapsed'
-          : 'Simulation calendar · ' +
-            (clock.ephemeris ? 'Approximate planetary positions' : 'Illustrative starting positions')
+          ? t.controls.elapsedAria
+          : clock.ephemeris
+            ? t.controls.calendarTitleApproximate
+            : t.controls.calendarTitleIllustrative
       }
     >
       {clock.inLab ? <Clock3 size={19} /> : <CalendarDays size={19} />}
       <div>
-        <strong>{clock.inLab ? time(clock.sandboxTime) : calendar.format(date)}</strong>
-        <small>
-          {clock.inLab ? 'Elapsed time' : date.toISOString().split('T')[1].slice(0, 8) + ' UTC'}
-        </small>
+        <strong>{clock.inLab ? time(clock.sandboxTime) : formatUtcDate(locale, ms)}</strong>
+        <small>{clock.inLab ? t.controls.elapsedTime : formatUtcTime(ms) + ' UTC'}</small>
       </div>
     </button>
   )
@@ -66,6 +63,7 @@ export function Controls({
   calendarOpen: () => void
   rate: (n: number) => void
 }) {
+  const { locale, t } = useI18n()
   const playback = useSimSnapshot(sim, 'playback')
   const [menu, setMenu] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -86,19 +84,19 @@ export function Controls({
   const speeds = sim.speeds,
     i = speeds.indexOf(playback.rate)
   return (
-    <section className="dock glass" aria-label="Simulation controls">
+    <section className="dock glass" aria-label={t.controls.aria}>
       <ClockReadout sim={sim} calendarOpen={calendarOpen} />
       <div className="divider" />
       <div className="playback">
-        <IconButton title="Reset simulation (R)" onClick={reset}>
+        <IconButton title={t.controls.reset} onClick={reset}>
           <RotateCcw size={17} />
         </IconButton>
-        <IconButton title="Slower ([)" disabled={i === 0} onClick={() => rate(i - 1)}>
+        <IconButton title={t.controls.slower} disabled={i === 0} onClick={() => rate(i - 1)}>
           <Rewind size={16} fill="currentColor" />
         </IconButton>
         <IconButton
           className="play"
-          title={playback.paused ? 'Play (Space)' : 'Pause (Space)'}
+          title={playback.paused ? t.controls.play : t.controls.pause}
           onClick={pause}
         >
           {playback.paused ? (
@@ -107,15 +105,19 @@ export function Controls({
             <Pause size={18} fill="currentColor" strokeWidth={3} />
           )}
         </IconButton>
-        <IconButton title="Faster (])" disabled={i === speeds.length - 1} onClick={() => rate(i + 1)}>
+        <IconButton
+          title={t.controls.faster}
+          disabled={i === speeds.length - 1}
+          onClick={() => rate(i + 1)}
+        >
           <FastForward size={16} fill="currentColor" />
         </IconButton>
       </div>
       <div className="speed" ref={ref}>
         <input
-          aria-label="Simulation speed"
-          title="Simulation speed"
-          aria-valuetext={speedName(playback.rate)}
+          aria-label={t.controls.speedAria}
+          title={t.controls.speedAria}
+          aria-valuetext={formatSpeedName(locale, playback.rate)}
           type="range"
           min={0}
           max={speeds.length - 1}
@@ -125,11 +127,11 @@ export function Controls({
         />
         <button
           className="rate"
-          title="Speed presets"
+          title={t.controls.speedPresets}
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
         >
-          {speedName(playback.rate)}
+          {formatSpeedName(locale, playback.rate)}
           <ChevronDown size={14} />
         </button>
         {menu && (
@@ -143,7 +145,7 @@ export function Controls({
                 }}
                 aria-pressed={i === n}
               >
-                {speedName(s)}
+                {formatSpeedName(locale, s)}
                 {i === n && <Check size={14} />}
               </button>
             ))}
@@ -151,9 +153,9 @@ export function Controls({
         )}
       </div>
       <div className="divider" />
-      <button className="overview" title="Return to overview (Home)" onClick={home}>
+      <button className="overview" title={t.controls.overviewTitle} onClick={home}>
         <Scan size={18} />
-        <span>Overview</span>
+        <span>{t.controls.overview}</span>
       </button>
     </section>
   )

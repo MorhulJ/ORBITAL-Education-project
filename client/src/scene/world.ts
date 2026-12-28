@@ -30,6 +30,7 @@ export class World {
   private lab: LabScene
   private sky: Sky
   rig: CameraRig
+  labelFor?: (id: string, fallback: string) => string
   private last = 0
   private frames = 0
   private fps = 0
@@ -231,7 +232,8 @@ export class World {
         m = { el, x: 0, y: 0, r: 0, z: 0, visible: true }
         this.markers.set(t.id, m)
       }
-      if (m.el.textContent !== t.name) m.el.textContent = t.name
+      const label = !sim.inLab && this.labelFor ? this.labelFor(t.id, t.name) : t.name
+      if (m.el.textContent !== label) m.el.textContent = label
       if (t.hidden) {
         m.visible = false
         continue

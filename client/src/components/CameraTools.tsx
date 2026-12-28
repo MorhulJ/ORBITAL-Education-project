@@ -12,6 +12,7 @@ import {
 import type { World } from '../scene/world'
 import type { Simulation } from '../state/model'
 import { useSimSelector } from '../hooks/useSimulation'
+import { useI18n } from '../i18n/context'
 import type { BodyId } from '../data/astronomy'
 import type { Shot } from '../controls/framing'
 import { IconButton, Close } from './Elements'
@@ -61,6 +62,7 @@ function slider(
   )
 }
 export function FlightTools({ sim, world, close }: Props) {
+  const { t } = useI18n()
   const flightSpeed = useSimSelector(sim, 'camera', (c) => c.flightSpeed)
   function hold(key: string, name: string) {
     const keys = world.rig.pilot.keys
@@ -78,20 +80,20 @@ export function FlightTools({ sim, world, close }: Props) {
     )
   }
   return (
-    <section className="flight-hud glass" aria-label="Flight controls">
+    <section className="flight-hud glass" aria-label={t.camera.flightAria}>
       <div>
         <h3>
           <Navigation size={14} />
-          Free flight
+          {t.camera.flightTitle}
         </h3>
-        <p className="note">Drag to look · WASD to fly · Q / E for height · Shift to boost</p>
+        <p className="note">{t.camera.flightNote}</p>
       </div>
-      {hold('w', 'Fly forward')}
-      {hold('s', 'Fly backward')}
-      {slider('Speed', flightSpeed + '×', -3, 4, 1, Math.log2(flightSpeed), (v) => {
+      {hold('w', t.camera.flyForward)}
+      {hold('s', t.camera.flyBackward)}
+      {slider(t.camera.speed, flightSpeed + '×', -3, 4, 1, Math.log2(flightSpeed), (v) => {
         sim.flightSpeed = 2 ** v
       })}
-      <Close title="Exit free flight" close={close} />
+      <Close title={t.camera.exitFlight} close={close} />
     </section>
   )
 }
@@ -104,22 +106,23 @@ export function PhotoTools({
   hide,
   pause,
 }: Props & { capture: () => void; hide: () => void; pause: () => void }) {
+  const { t } = useI18n()
   const fov = useSimSelector(sim, 'camera', (c) => c.fov)
   const exposure = useSimSelector(sim, 'camera', (c) => c.exposure)
   const paused = useSimSelector(sim, 'playback', (p) => p.paused)
   const flight = useSimSelector(sim, 'shell', (sh) => sh.flight)
   const cinematic = useSimSelector(sim, 'settings', (st) => st.cinematic)
   return (
-    <section className="photo-hud glass" aria-label="Photo controls">
+    <section className="photo-hud glass" aria-label={t.camera.photoAria}>
       <div className="photo-heading">
-        <h3>Photo mode</h3>
+        <h3>{t.camera.photoTitle}</h3>
         <p className="note">{world.dimensions}</p>
       </div>
-      {slider('Field of view', fov + '°', 15, 75, 1, fov, (v) => {
+      {slider(t.camera.fov, fov + '°', 15, 75, 1, fov, (v) => {
         sim.fov = v
       })}
       {slider(
-        'Exposure',
+        t.camera.exposure,
         (exposure > 0 ? '+' : '') + exposure.toFixed(1) + ' EV',
         -3,
         3,
@@ -131,7 +134,7 @@ export function PhotoTools({
       )}
       <div className="photo-actions">
         <IconButton
-          title="Reset lens"
+          title={t.camera.resetLens}
           onClick={() => {
             sim.exposure = 0
             sim.fov = 38
@@ -139,12 +142,12 @@ export function PhotoTools({
         >
           <RotateCcw />
         </IconButton>
-        <IconButton title={paused ? 'Resume time' : 'Pause time'} onClick={pause}>
+        <IconButton title={paused ? t.camera.resumeTime : t.camera.pauseTime} onClick={pause}>
           {paused ? <Play /> : <Pause />}
         </IconButton>
         {!flight && (
           <IconButton
-            title="Automatic orbit"
+            title={t.camera.autoOrbit}
             aria-pressed={cinematic}
             onClick={() => {
               sim.setSetting('cinematic', !cinematic)
@@ -153,14 +156,14 @@ export function PhotoTools({
             <Orbit />
           </IconButton>
         )}
-        <IconButton title="Hide controls (H)" onClick={hide}>
+        <IconButton title={t.camera.hideControls} onClick={hide}>
           <EyeOff />
         </IconButton>
-        <button className="primary" title="Save PNG (P)" onClick={capture}>
+        <button className="primary" title={t.camera.savePngTitle} onClick={capture}>
           <Camera size={17} />
-          Save PNG
+          {t.camera.savePng}
         </button>
-        <Close title="Exit Photo Mode" close={close} />
+        <Close title={t.camera.exitPhoto} close={close} />
       </div>
     </section>
   )

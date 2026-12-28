@@ -17,6 +17,8 @@ import { Placement } from './Placement'
 import { fitSpan } from '../controls/framing'
 import { planePoint, velocityScale as arrowScale } from '../controls/placement'
 import { balancedLaunch, outerPlacement } from '../physics/launch'
+import { formatMessage, sandboxKindName, translateError } from '../i18n'
+import { useI18n } from '../i18n/context'
 import '../styles/sandbox.css'
 
 const kinds: Record<Kind, [number, number, string]> = {
@@ -56,6 +58,7 @@ export function Editor({
   close: () => void
   done: (id: string) => void
 }) {
+  const { locale, t } = useI18n()
   const sandbox = sim.sandbox
   const editing = !!sourceId && !duplicate
   const original = editing ? sandbox.bodies.find((b) => b.id === sourceId) : undefined
@@ -67,9 +70,9 @@ export function Editor({
     try {
       return balancedLaunch(sandbox.bodies, input)
     } catch (err) {
-      return (err as Error).message
+      return translateError(locale, (err as Error).message)
     }
-  }, [assisted, input, sandbox])
+  }, [assisted, input, sandbox, locale])
   const plan = launch && typeof launch !== 'string' ? launch : null
   const draft = plan?.body ?? input
   const unavailable = typeof launch === 'string' ? launch : ''
@@ -82,13 +85,11 @@ export function Editor({
   const contact = others.find(
     (b) => Math.hypot(...b.position.map((n, i) => n - draft.position[i])) <= b.radius + draft.radius,
   )
-  const title = editing ? 'Edit body' : duplicate ? 'Duplicate body' : 'Create body'
+  const title = editing ? t.editor.editTitle : duplicate ? t.editor.duplicateTitle : t.editor.createTitle
   useLayoutEffect(() => {
     try {
-      // Blank labels are allowed temporarily while typing. A bad number must
-      // never reach the renderer or the prediction solver.
       validateBody(
-        { ...draft, name: draft.name.trim() || 'Preview' },
+        { ...draft, name: draft.name.trim() || t.editor.previewFallback },
         sandbox.bodies.filter((b) => b.id !== draft.id),
         original,
       )
@@ -96,7 +97,7 @@ export function Editor({
     } catch {
       sandbox.setPreview()
     }
-  }, [draft, sandbox, original, plan])
+  }, [draft, sandbox, original, plan, t])
   useLayoutEffect(() => () => sandbox.setPreview(), [sandbox])
 
   function outer(body: Body) {
@@ -104,7 +105,10 @@ export function Editor({
       const position = outerPlacement(sandbox.bodies, body)
       const next = { ...body, position }
       const suggested = balancedLaunch(sandbox.bodies, next)
-      validateBody({ ...suggested.body, name: body.name.trim() || 'Preview' }, sandbox.bodies)
+      validateBody(
+        { ...suggested.body, name: body.name.trim() || t.editor.previewFallback },
+        sandbox.bodies,
+      )
       setDraft(suggested.body)
       setAssisted(true)
       setTool('position')
@@ -113,7 +117,7 @@ export function Editor({
       world.rig.placement.reframe()
       sim.placementSpan = fitSpan([...sandbox.bodies, suggested.body])
     } catch (err) {
-      setError((err as Error).message)
+      setError(translateError(locale, (err as Error).message))
     }
   }
   function manual() {
@@ -150,7 +154,7 @@ export function Editor({
       validateBody({ ...draft, velocity }, others, original)
       changeVector('velocity', velocity)
     } catch (err) {
-      setError((err as Error).message)
+      setError(translateError(locale, (err as Error).message))
     }
   }
   function numberField(key: 'radius' | 'mass' | VectorKey, index?: number) {
@@ -158,6 +162,14 @@ export function Editor({
       id = key + (index ?? '')
     const value = typeof n === 'number' ? n : n[index!]
     const [min, max] = inputBounds(key, index ?? 0, original)
+    const keyLabel =
+      key === 'position'
+        ? t.editor.position
+        : key === 'velocity'
+          ? t.editor.velocity
+          : key === 'mass'
+            ? t.details.mass
+            : t.details.radius
     return (
       <input
         name={id}
@@ -166,7 +178,11 @@ export function Editor({
         min={min}
         max={max}
         required
-        aria-label={index === undefined ? undefined : key + ' ' + 'XYZ'[index]}
+        aria-label={
+          index === undefined
+            ? undefined
+            : formatMessage(t.editor.axisAria, { key: keyLabel, axis: 'XYZ'[index] })
+        }
         value={raw[id] ?? (Number.isFinite(value) ? String(value) : '')}
         onChange={(e) => {
           setError('')
@@ -199,23 +215,26 @@ export function Editor({
             else sim.addBody(draft, plan?.recoil)
             done(draft.id)
           } catch (err) {
-            setError((err as Error).message)
+            setError(translateError(locale, (err as Error).message))
           }
         }}
       >
         <div className="heading">
           <h2>{title}</h2>
-          <span className="lab-live" title={tool === 'position' ? 'Distance from the origin' : 'Speed'}>
+          <span
+            className="lab-live"
+            title={tool === 'position' ? t.editor.distanceTitle : t.editor.speedTitle}
+          >
             {draft[tool].every(Number.isFinite) ? Math.hypot(...draft[tool]).toFixed(2) : '—'}{' '}
-            {tool === 'position' ? 'Mm' : 'km/s'}
+            {tool === 'position' ? t.units.mm : t.units.kms}
           </span>
-          <Close close={close} />
+          <Close close={close} title={t.shortcuts.close} />
         </div>
         <div className="lab-fields">
           <div className="lab-identity">
             <div className="grid identity">
               <label>
-                Name
+                {t.editor.name}
                 <input
                   name="name"
                   required
@@ -228,7 +247,7 @@ export function Editor({
                 />
               </label>
               <label>
-                Color
+                {t.editor.color}
                 <input
                   name="color"
                   type="color"
@@ -238,7 +257,7 @@ export function Editor({
               </label>
             </div>
             <label>
-              Body type
+              {t.editor.bodyType}
               <select
                 value={draft.kind ?? 'planet'}
                 onChange={(e) => {
@@ -250,7 +269,7 @@ export function Editor({
                   }
                   const name = named
                     ? draft.name
-                    : `${kind === 'planet' ? 'Planet' : kindNames[kind]} ${draft.id.slice(7)}`
+                    : `${kind === 'planet' ? t.editor.planetFallback : sandboxKindName(locale, kind)} ${draft.id.slice(7)}`
                   const next = { ...draft, name, kind, mass, radius, color }
                   setError('')
                   setAssisted(false)
@@ -261,21 +280,27 @@ export function Editor({
                     try {
                       setDraft({ ...next, velocity: suggestVelocity(next, primary) })
                     } catch {
-                      setError('Move the body clear of its primary to calculate a circular speed.')
+                      setError(t.editor.circularClearError)
                     }
                   }
                 }}
               >
-                {Object.entries(kindNames).map(([k, name]) => (
+                {Object.keys(kindNames).map((k) => (
                   <option key={k} value={k}>
-                    {name}
+                    {sandboxKindName(locale, k)}
                   </option>
                 ))}
               </select>
             </label>
             <div className="grid">
-              <label title="Earth masses">Mass · M⊕{numberField('mass')}</label>
-              <label title="1 Mm is 1,000 km">Radius · Mm{numberField('radius')}</label>
+              <label title={t.editor.massTitle}>
+                {t.editor.massLabel}
+                {numberField('mass')}
+              </label>
+              <label title={t.editor.radiusTitle}>
+                {t.editor.radiusLabel}
+                {numberField('radius')}
+              </label>
             </div>
           </div>
           <div className="lab-drag">
@@ -286,7 +311,7 @@ export function Editor({
                 onClick={() => setTool('position')}
               >
                 <Crosshair size={15} />
-                Position
+                {t.editor.position}
               </button>
               <button
                 type="button"
@@ -294,39 +319,40 @@ export function Editor({
                 onClick={() => setTool('velocity')}
               >
                 <Navigation size={15} />
-                Velocity
+                {t.editor.velocity}
               </button>
             </div>
             <p className="note">
-              {tool === 'position' ? 'Left-drag to place the body.' : 'Left-drag to set velocity.'}{' '}
-              Right-drag to pan. Scroll to zoom at the pointer. Dashes predict motion.
+              {tool === 'position' ? t.editor.dragPositionNote : t.editor.dragVelocityNote}
             </p>
             {primary && assisted ? (
               <div className="orbit-assist">
                 <div className="heading">
                   <strong>
                     <Orbit size={15} />
-                    Outer orbit
+                    {t.editor.outerOrbit}
                   </strong>
                   <button type="button" className="goldlink" onClick={manual}>
-                    Manual
+                    {t.editor.manual}
                   </button>
                 </div>
                 {plan && Number.isFinite(plan.period) && (
                   <div className="launch-estimate">
-                    ≈ {(plan.period / 3600).toFixed(1)} h per orbit ·{' '}
-                    {Math.hypot(...draft.velocity).toFixed(2)} km/s
+                    {formatMessage(t.editor.launchEstimate, {
+                      hours: (plan.period / 3600).toFixed(1),
+                      speed: Math.hypot(...draft.velocity).toFixed(2),
+                    })}
                   </div>
                 )}
-                <p className="note">Moving the body updates its speed. Inner bodies share the recoil.</p>
+                <p className="note">{t.editor.outerOrbitNote}</p>
               </div>
             ) : (
               primary && (
                 <>
                   <label>
-                    Orbit around
+                    {t.editor.orbitAround}
                     <select
-                      aria-label="Orbit around"
+                      aria-label={t.editor.orbitAround}
                       value={primary.id}
                       onChange={(e) => setPrimaryId(e.target.value)}
                     >
@@ -342,28 +368,28 @@ export function Editor({
                       className="secondary"
                       type="button"
                       onClick={() => suggest(false)}
-                      title="Two-body circular speed relative to the selected primary"
+                      title={t.editor.circularTitle}
                     >
                       <Orbit size={15} />
-                      Circular
+                      {t.editor.circular}
                     </button>
                     <button
                       className="secondary"
                       type="button"
                       onClick={() => suggest(true)}
-                      title="Two-body escape speed relative to the selected primary"
+                      title={t.editor.escapeTitle}
                     >
                       <MoveUpRight size={15} />
-                      Escape
+                      {t.editor.escape}
                     </button>
                     {!sourceId && (
                       <button
                         className="secondary"
                         type="button"
                         onClick={() => outer(draft)}
-                        title="Place beyond the existing bodies with balanced orbital velocity"
+                        title={t.editor.outerOrbitTitle}
                       >
-                        Outer orbit
+                        {t.editor.outerOrbit}
                       </button>
                     )}
                   </div>
@@ -377,11 +403,11 @@ export function Editor({
               if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: 'nearest' })
             }}
           >
-            <summary>Numerical coordinates</summary>
+            <summary>{t.editor.numericCoords}</summary>
             {(['position', 'velocity'] as const).map((key) => (
               <fieldset key={key}>
                 <legend>
-                  {key === 'position' ? 'Initial position · Mm' : 'Initial velocity · km/s'}
+                  {key === 'position' ? t.editor.initialPosition : t.editor.initialVelocity}
                 </legend>
                 <div className="grid">
                   {['X', 'Y', 'Z'].map((axis, i) => (
@@ -393,24 +419,26 @@ export function Editor({
                 </div>
               </fieldset>
             ))}
-            <p className="note">Y points up. 1 Mm is 1,000 km. M⊕ denotes an Earth mass.</p>
+            <p className="note">{t.editor.axesNote}</p>
           </details>
         </div>
         {error || unavailable ? (
           <p role="alert">{error || unavailable}</p>
         ) : plan?.close ? (
-          <p className="lab-warning">
-            Close to the inner orbits. Move farther out to reduce disturbances.
-          </p>
+          <p className="lab-warning">{t.editor.closeWarning}</p>
         ) : contact ? (
-          <p className="lab-warning">Overlaps {contact.name}. They will merge on the next step.</p>
+          <p className="lab-warning">{formatMessage(t.editor.overlapWarning, { name: contact.name })}</p>
         ) : null}
         <div className="actions">
           <button type="button" className="secondary" onClick={close}>
-            Cancel
+            {t.editor.cancel}
           </button>
           <button className="primary" disabled={!!unavailable}>
-            {editing ? 'Save changes' : duplicate ? 'Duplicate body' : 'Create body'}
+            {editing
+              ? t.editor.saveChanges
+              : duplicate
+                ? t.editor.duplicateAction
+                : t.editor.createAction}
           </button>
         </div>
       </form>

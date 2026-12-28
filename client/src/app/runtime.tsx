@@ -13,6 +13,8 @@ import type { World } from '../scene/world'
 import { fitSpan, type Shot } from '../controls/framing'
 import { route } from '../components/CameraTools'
 import { scenarios } from '../physics'
+import { formatMessage, scenarioText } from '../i18n'
+import { useI18n } from '../i18n/context'
 
 export const isNarrow = () => window.innerWidth < 880
 export type Panel = 'settings' | 'help' | 'editor' | 'calendar' | 'science' | 'files' | null
@@ -73,6 +75,7 @@ export function OrbitalRuntimeProvider({
   initialMode: Mode
   children: ReactNode
 }) {
+  const { locale, t } = useI18n()
   const [sim] = useState(() => {
     const instance = new Simulation()
     if (initialMode === 'sandbox') {
@@ -183,11 +186,11 @@ export function OrbitalRuntimeProvider({
   const capture = useCallback(async () => {
     try {
       const filename = await worldRef.current!.capture()
-      if (!sim.hideUi) setMessage('PNG ready · ' + filename)
+      if (!sim.hideUi) setMessage(formatMessage(t.toasts.pngReady, { filename }))
     } catch {
-      setMessage('Could not export this frame. Try a lower graphics preset.')
+      setMessage(t.toasts.exportFailed)
     }
-  }, [sim])
+  }, [sim, t])
 
   const closePanel = useCallback(() => {
     if (sim.editing) {
@@ -260,8 +263,8 @@ export function OrbitalRuntimeProvider({
     const lab = sim.inLab
     sim.reset()
     select(null)
-    setMessage(lab ? 'Scenario restarted' : 'Simulation reset')
-  }, [sim, select])
+    setMessage(lab ? t.toasts.scenarioRestarted : t.toasts.simulationReset)
+  }, [sim, select, t])
 
   const syncMode = useCallback(
     (nextMode: Mode) => {
@@ -296,19 +299,20 @@ export function OrbitalRuntimeProvider({
       if (document.fullscreenElement) await document.exitFullscreen()
       else await document.documentElement.requestFullscreen()
     } catch {
-      setMessage('Fullscreen is unavailable in this browser window.')
+      setMessage(t.toasts.fullscreenUnavailable)
     }
     setIsFullscreen(!!document.fullscreenElement)
-  }, [])
+  }, [t])
 
   const preset = useCallback(
     (id: string) => {
       sim.loadScenario(id)
       sim.paused = false
       select(null)
-      setMessage(scenarios.find((p) => p.id === id)!.description)
+      const s = scenarios.find((p) => p.id === id)!
+      setMessage(scenarioText(locale, s.id, s.name, s.description).description)
     },
-    [sim, select],
+    [sim, select, locale],
   )
 
   useEffect(() => {
@@ -321,10 +325,10 @@ export function OrbitalRuntimeProvider({
     return sim.subscribe('notice', () => {
       if (sim.getNoticeSnapshot().dateWarning) {
         sim.dateWarning = false
-        setMessage('Outside 1800–2050. Continuing with illustrative positions.')
+        setMessage(t.toasts.dateOutsideRange)
       }
     })
-  }, [sim])
+  }, [sim, t])
 
   useEffect(() => {
     if (!tour) return

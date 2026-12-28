@@ -2,6 +2,8 @@ import { useRef, useCallback, useLayoutEffect, useEffect, type PointerEvent } fr
 import { Minus, Plus, Scan, Grid2x2 } from 'lucide-react'
 import type { Simulation } from '../state/model'
 import { useSimSelector } from '../hooks/useSimulation'
+import { formatMessage, formatNumber } from '../i18n'
+import { useI18n } from '../i18n/context'
 import { fitSpan, gridInterval, MAX_SPAN } from '../controls/framing'
 import { IconButton } from './Elements'
 import { minimumPlacementSpan, planePoint, wheelSpan } from '../controls/placement'
@@ -19,6 +21,7 @@ export function Placement({
   rig: CameraRig
   place: (event: PointerEvent<HTMLDivElement>) => void
 }) {
+  const { locale, t } = useI18n()
   const touches = useRef(new Map<number, Point>())
   const pan = useRef<(Point & { id: number }) | null>(null)
   const surface = useRef<HTMLDivElement>(null)
@@ -144,22 +147,22 @@ export function Placement({
         onPointerCancel={end}
         onLostPointerCapture={end}
       />
-      <div ref={toolbar} className="placement-camera glass" role="group" aria-label="Placement camera">
-        <span title="Distance per grid cell">
+      <div ref={toolbar} className="placement-camera glass" role="group" aria-label={t.placement.aria}>
+        <span title={t.placement.gridTitle}>
           <Grid2x2 size={14} />
-          {step.toLocaleString('en-US')} Mm
+          {formatNumber(locale, step)} {t.units.mm}
         </span>
         <IconButton
-          title="Zoom out"
+          title={t.placement.zoomOut}
           disabled={placementSpan >= MAX_SPAN}
           onClick={() => zoom(placementSpan * 1.5)}
         >
           <Minus />
         </IconButton>
         <input
-          aria-label="Placement zoom"
-          title="Zoom with slider, wheel or pinch"
-          aria-valuetext={step + ' Mm per grid cell'}
+          aria-label={t.placement.zoomAria}
+          title={t.placement.zoomTitle}
+          aria-valuetext={formatMessage(t.placement.zoomValue, { step })}
           type="range"
           min={0}
           max={100}
@@ -169,14 +172,14 @@ export function Placement({
           onChange={(event) => zoom(MAX_SPAN * (minSpan / MAX_SPAN) ** (+event.target.value / 100))}
         />
         <IconButton
-          title="Zoom in"
+          title={t.placement.zoomIn}
           disabled={placementSpan <= minSpan}
           onClick={() => zoom(placementSpan / 1.5)}
         >
           <Plus />
         </IconButton>
         <IconButton
-          title="Fit all bodies"
+          title={t.placement.fitAll}
           onClick={() => {
             rig.placement.reframe()
             zoom(fitSpan(sim.sandbox.displayBodies))

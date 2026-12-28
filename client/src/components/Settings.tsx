@@ -3,30 +3,14 @@ import { useEffect } from 'react'
 import { Modal } from './Elements'
 import type { Simulation, Settings } from '../state/model'
 import { useSimSelector, useSimSnapshot } from '../hooks/useSimulation'
-export const shortcuts = [
-  ['Orbit camera', 'Drag'],
-  ['Pan camera', 'Right drag'],
-  ['Zoom', 'Scroll / pinch'],
-  ['Play or pause', 'Space'],
-  ['Reset simulation', 'R'],
-  ['Change speed', '[   ]'],
-  ['Return to overview', 'Home'],
-  ['Orbit paths', 'O'],
-  ['Body labels', 'L'],
-  ['Search bodies', '/'],
-  ['Free flight', 'G'],
-  ['Fly / climb / boost', 'WASD · Q E · Shift'],
-  ['Photo Mode / save PNG', 'P'],
-  ['Hide photo controls', 'H'],
-  ['Simulation date', 'T'],
-  ['Fullscreen', 'F'],
-  ['Close or return', 'Esc'],
-]
+import { useI18n } from '../i18n/context'
+
 export function Shortcuts({ close }: { close: () => void }) {
+  const { t } = useI18n()
   return (
-    <Modal title="Controls" close={close}>
+    <Modal title={t.shortcuts.title} close={close} closeTitle={t.shortcuts.close}>
       <dl className="shortcuts">
-        {shortcuts.map(([name, key]) => (
+        {t.shortcuts.items.map(([name, key]) => (
           <div key={name}>
             <dt>{name}</dt>
             <dd>
@@ -47,6 +31,7 @@ export function SettingsPanel({
   close: () => void
   change: (k: keyof Settings, v: boolean | string) => void
 }) {
+  const { locale, setLocale, t } = useI18n()
   const s = useSimSnapshot(sim, 'settings')
   const inLab = useSimSelector(sim, 'shell', (sh) => sh.inLab)
   useEffect(() => {
@@ -65,21 +50,30 @@ export function SettingsPanel({
   return (
     <aside className="settings glass">
       <div className="heading">
-        <h2>Settings</h2>
+        <h2>{t.settings.title}</h2>
         <button className="goldlink" onClick={close}>
-          Done
+          {t.settings.done}
         </button>
       </div>
-      <h3>Display</h3>
-      {toggle('orbits', inLab ? 'Predicted paths' : 'Orbit paths')}
-      {toggle('labels', 'Body labels')}
-      {toggle('trails', 'Motion trails')}
-      {toggle('cinematic', 'Cinematic camera')}
+      <h3>{t.settings.language}</h3>
+      <div className="choice" role="group" aria-label={t.settings.language}>
+        <button type="button" aria-pressed={locale === 'uk'} onClick={() => setLocale('uk')}>
+          {t.settings.languageUk}
+        </button>
+        <button type="button" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>
+          {t.settings.languageEn}
+        </button>
+      </div>
+      <h3>{t.settings.display}</h3>
+      {toggle('orbits', inLab ? t.settings.predictedPaths : t.settings.orbitPaths)}
+      {toggle('labels', t.settings.bodyLabels)}
+      {toggle('trails', t.settings.motionTrails)}
+      {toggle('cinematic', t.settings.cinematicCamera)}
       {!inLab && (
         <>
-          <h3>Scale</h3>
+          <h3>{t.settings.scale}</h3>
           <div className="choice">
-            {['Illustrated', 'True scale'].map((l, i) => (
+            {[t.settings.illustrated, t.settings.trueScale].map((l, i) => (
               <button
                 key={l}
                 aria-pressed={s.realistic === !!i}
@@ -89,41 +83,28 @@ export function SettingsPanel({
               </button>
             ))}
           </div>
-          <p className="note">
-            {s.realistic
-              ? 'Radii and distances share one scale. Use the list to find tiny planets.'
-              : 'Enlarged bodies and compressed distances. Set starting positions in the calendar.'}
-          </p>
+          <p className="note">{s.realistic ? t.settings.trueScaleNote : t.settings.illustratedNote}</p>
         </>
       )}
-      <h3>Graphics quality</h3>
+      <h3>{t.settings.quality}</h3>
       <div className="choice">
-        {['Low', 'Medium', 'High', 'Ultra'].map((v) => (
+        {(['Low', 'Medium', 'High', 'Ultra'] as const).map((v) => (
           <button key={v} aria-pressed={s.quality === v} onClick={() => change('quality', v)}>
-            {v}
+            {t.settings.qualityLabels[v]}
           </button>
         ))}
       </div>
-      <p className="note">
-        {
-          {
-            Low: 'Reduced detail and resolution for slower devices.',
-            Medium: 'Standard textures and a reduced pixel budget.',
-            High: 'Detailed surfaces on approach and a richer starfield.',
-            Ultra: 'Maximum available map detail and supersampled imagery.',
-          }[s.quality]
-        }
-      </p>
-      {toggle('adaptive', 'Adaptive resolution')}
-      {toggle('effects', 'Visual effects')}
-      {toggle('fps', 'Show frame rate')}
+      <p className="note">{t.settings.qualityNotes[s.quality]}</p>
+      {toggle('adaptive', t.settings.adaptiveResolution)}
+      {toggle('effects', t.settings.visualEffects)}
+      {toggle('fps', t.settings.showFps)}
       <a
         className="credit"
         href={publicAssetUrl('textures/credits.txt')}
         target="_blank"
         rel="noreferrer"
       >
-        Imagery and credits · Solar System Scope, NASA ↗
+        {t.settings.credits}
       </a>
     </aside>
   )
