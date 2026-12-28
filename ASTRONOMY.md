@@ -32,8 +32,8 @@ The body descriptions draw on NASA Science’s guides to [Mercury](https://scien
 
 ## Sky credit
 
-The 8K **Stars + Milky Way** panorama in `public/sky.jpg` comes from [Solar System Scope](https://www.solarsystemscope.com/textures/) by INOVE, under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). ORBITAL adjusts its orientation, color and exposure at render time and adds procedural stars and distant galaxies. The sky is illustrative.
+The 8K **Stars + Milky Way** panorama in `client/public/sky.jpg` comes from [Solar System Scope](https://www.solarsystemscope.com/textures/) by INOVE, under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). ORBITAL adjusts its orientation, color and exposure at render time and adds procedural stars and distant galaxies. The sky is illustrative.
 
 ## Artwork for the added worlds
 
-The nine new satellites, three dwarf planets and comet use original procedural artwork. Their 1280 × 640 surface maps and navigation icons are reproducible with `node src/data/generate-minor.mjs` on Node 22 or newer. The generator combines spherical noise with surface-specific color palettes, synthetic craters, volcanic deposits or fissures. Their features are illustrative and do not correspond to measured geography. The asteroid belt and Kuiper Belt use instanced irregular rocks in rotating bands in the illustrated view. Their population, dimensions and individual positions are artistic.
+The nine new satellites, three dwarf planets and comet use original procedural artwork. Their 1280 × 640 surface maps and navigation icons are reproducible with `node src/data/generate-minor.mjs` from `client/` on Node 24. The generator combines spherical noise with surface-specific color palettes, synthetic craters, volcanic deposits or fissures. Their features are illustrative and do not correspond to measured geography. The asteroid belt and Kuiper Belt use instanced irregular rocks in rotating bands in the illustrated view. Their population, dimensions and individual positions are artistic.

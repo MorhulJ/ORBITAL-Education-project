@@ -60,5 +60,5 @@ requires roughly 171 MiB. High is the more economical choice on shared GPUs.
   This is artistic solar activity. It provides no live observations,
   weather forecasts, spectral measurements or plasma physics.
 
-Source credits and licenses are in [public/textures/credits.txt](public/textures/credits.txt).
+Source credits and licenses are in [client/public/textures/credits.txt](client/public/textures/credits.txt).
 See [ASTRONOMY.md](ASTRONOMY.md) for orbital assumptions and the added objects.

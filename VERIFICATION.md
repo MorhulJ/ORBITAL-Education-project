@@ -1,5 +1,7 @@
 # ORBITAL 2.0 verification
 
+These historical checks predate the client move. Run npm commands from `client/` today. See [current verification](PROGRESS.md) for foundation checks.
+
 ## Cursor zoom and right-drag panning
 
 - The production build passed and all 50 tests passed. The projection tests cover wheel reversals, panning at a nonzero grid height and recentering at four viewport sizes.

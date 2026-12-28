@@ -8,6 +8,7 @@
     "format": "prettier --write src tests index.html vite.config.ts tsconfig.json",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "test:architecture": "tsc -p tsconfig.science.json && node --test architecture/*.test.mjs",
     "test": "tsx --test tests/*.ts"
   },
   "dependencies": {

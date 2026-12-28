@@ -1,6 +1,6 @@
 # Three-body integration accuracy
 
-Run `node --import tsx --test tests/precision.test.ts tests/chaos.test.ts tests/launch.test.ts` from the project directory. The tests print the measured distances and energy error. The figures below came from Node.js 24.16.0 on this workspace. The last digits may vary with floating-point arithmetic.
+Run `node --import tsx --test tests/precision.test.ts tests/chaos.test.ts tests/launch.test.ts` from `client/`. The tests print the measured distances and energy error. The figures below came from Node.js 24.16.0 on this workspace. The last digits may vary with floating-point arithmetic.
 
 ## Numerical method
 
@@ -52,7 +52,7 @@ The chaotic preset starts with zero net momentum and a stationary center of mass
 
 To reproduce the sensitivity test, pause and reset the chaotic scenario. Change Astra’s X velocity to 8.0001 km/s and Cyra’s to −28.0002 km/s. The two small changes balance momentum. After ten simulated hours Cyra’s position differed from the original run by 25,927.48 km. The largest change caused by unaccelerated motion with either velocity difference would have been 7.2 km.
 
-The independent three-dimensional RK4 calculation in `tests/reference/rk4.ts` uses a 0.25-second step for this comparison. Across all bodies at every four-second tick for ten hours, peak differences were 2.53 m for the original run and 2.89 m for the perturbed run. Comparing 0.5-second and 0.25-second RK4 runs gave peak differences of 0.51 m and 0.88 m respectively. These are finite-time numerical comparisons. They demonstrate sensitivity over this interval and do not establish an exact long-term trajectory or a formal Lyapunov exponent.
+The independent three-dimensional RK4 calculation in `client/tests/reference/rk4.ts` uses a 0.25-second step for this comparison. Across all bodies at every four-second tick for ten hours, peak differences were 2.53 m for the original run and 2.89 m for the perturbed run. Comparing 0.5-second and 0.25-second RK4 runs gave peak differences of 0.51 m and 0.88 m respectively. These are finite-time numerical comparisons. They demonstrate sensitivity over this interval and do not establish an exact long-term trajectory or a formal Lyapunov exponent.
 
 ## Gas giant launch
 
