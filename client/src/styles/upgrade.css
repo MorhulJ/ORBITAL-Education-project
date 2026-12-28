@@ -446,7 +446,8 @@ button.date:enabled:hover svg {
   nav {
     gap: 6px;
   }
-  nav button {
+  nav button,
+  nav a {
     padding: 0 3px;
   }
   .details .facts dl {
