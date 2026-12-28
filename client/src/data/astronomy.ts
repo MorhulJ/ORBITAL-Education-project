@@ -1,5 +1,6 @@
 /** Physical values are independent of the scene scale. See ASTRONOMY.md for sources. */
 export const AU_KM = 149_597_870.7
+export const EARTH_TILT_DEG = 23.44
 
 export type CoreBodyId =
   'sun' | 'mercury' | 'venus' | 'earth' | 'moon' | 'mars' | 'jupiter' | 'saturn' | 'uranus' | 'neptune'
@@ -123,7 +124,7 @@ export const bodies: AstroBody[] = [
     gravity: 9.8,
     temperature: 15,
     rotation: 23.9345,
-    tilt: 23.44,
+    tilt: EARTH_TILT_DEG,
     moons: 1,
     distance: 1,
     period: 365.2564,

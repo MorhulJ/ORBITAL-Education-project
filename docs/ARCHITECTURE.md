@@ -76,7 +76,7 @@ Keep [SANDBOX](../SANDBOX.md), [PRECISION](../PRECISION.md), [ASTRONOMY](../ASTR
 | measure | Energy and momenta in SI, center in Mm. Future readings carry tick, body IDs, frame, units, uncertainty and formula version. Validate finite inputs and use tolerance, not formatted strings. |
 | Explore | UTC days since 2026-01-01, catalog km, kg, AU and hours as specified in astronomy.ts. Map ecliptic (X,Y,Z) to (X,Z,−Y). Dated eight-planet model 1800–2050, illustrative satellite phases. No measurement from compressed layout or pixel positions. |
 
-The seasonal orientation and post-interaction resize defects remain tracked in PLAN. Before grading require signed pole tests at solstices/equinoxes and formula fixtures across client/server, including mass-ratio assumptions, near-zero tolerances and sampling error.
+The [dated Earth pole](../ASTRONOMY.md#earth-seasons-in-by-date-mode) is computed in client/src/data/orbits.ts. The scene consumes its unit vector. Signed solstice and equinox tests cover both display scales. The post-interaction resize defect remains tracked in PLAN. Before grading require formula fixtures across client/server, including mass-ratio assumptions, near-zero tolerances and sampling error.
 
 ## Guide and privacy · target
 

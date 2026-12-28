@@ -1,8 +1,26 @@
-import type { AstroBody, BodyId } from './astronomy'
+import { EARTH_TILT_DEG, type AstroBody, type BodyId } from './astronomy'
 
 const DEG = Math.PI / 180
 const TAU = Math.PI * 2
 type Point3 = [number, number, number]
+
+function julianCenturies(utcMs: number) {
+  return (utcMs - Date.UTC(2000, 0, 1, 12)) / (36525 * 86400000)
+}
+
+const poleRadius = Math.sin(EARTH_TILT_DEG * DEG)
+const poleHeight = Math.cos(EARTH_TILT_DEG * DEG)
+
+/** Mean geographic north in the same J2000 frame as createDateOrbit (1800–2050). */
+export function earthNorthPole(utcMs: number, out: Point3 = [0, 0, 0]): Point3 {
+  // IAU 2006 ψ_A, linear term in arcseconds per Julian century. The pole
+  // points toward ecliptic longitude 90° − ψ_A. Ecliptic (x,y,z) maps to (x,z,−y).
+  const psi = (5038.481507 / 3600) * DEG * julianCenturies(utcMs)
+  out[0] = poleRadius * Math.sin(psi)
+  out[1] = poleHeight
+  out[2] = -poleRadius * Math.cos(psi)
+  return out
+}
 
 function orbitalFrame(body: AstroBody, startAngle: number) {
   const node = body.node * DEG
@@ -144,7 +162,7 @@ export function createDateOrbit(body: AstroBody) {
     update(utcMs: number) {
       if (previous === utcMs) return
       previous = utcMs
-      const T = (utcMs - Date.UTC(2000, 0, 1, 12)) / (36525 * 86400000)
+      const T = julianCenturies(utcMs)
       current.distance = values[0] + rates[0] * T
       current.eccentricity = values[1] + rates[1] * T
       current.inclination = values[2] + rates[2] * T

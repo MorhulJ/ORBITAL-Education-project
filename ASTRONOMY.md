@@ -10,6 +10,29 @@ Moons, dwarf planets and Halley always use illustrative phases, including when t
 
 The illustrated scale enlarges bodies and compresses the gaps between orbits. This can produce visual overlaps. Halley’s display radius from the Sun includes an additional offset to clear the enlarged solar surface. Its twin tails respond to the physical heliocentric distance. Their width, length and curvature are artistic. The true scale applies a common length conversion to mean diameters and orbital distances. Catalogue values and orbital periods stay the same in both views. Sandbox computes mutual gravity independently.
 
+## Earth seasons in By date mode
+
+At J2000 the positive X axis points toward the March equinox. The [JPL ecliptic frame](https://ssd.jpl.nasa.gov/planets/approx_pos.html) maps (X, Y, Z) to (X, Z, −Y) in ORBITAL. Earth's geographic north therefore leans toward −Z at J2000. The previous −X lean put the greatest solar declination near the equinoxes.
+
+The CPU function `earthNorthPole` in [orbits.ts](client/src/data/orbits.ts) returns a unit vector. With catalogue tilt ε = 23.44° and T Julian centuries from 2000-01-01 12:00, use the linear term of [IAU 2006 luni-solar precession ψ_A](https://github.com/liberfa/erfa/blob/master/src/p06e.c) of 5038.481507 arcseconds × T. The pole in ORBITAL coordinates is (sin ε sin ψ_A, cos ε, −sin ε cos ψ_A). The renderer aligns the globe's local +Y with this pole before daily rotation. Turning By date off restores the composed pose.
+
+Solar declination is the arcsine of the dot product of this pole and the unit vector **from Earth toward the Sun**. Normalization removes the effect of distance scaling. The [regression test](client/tests/seasons.test.ts) also measures the pole through the actual surface mesh transform to catch axis and rotation-order errors. It uses [USNO event times for 2026](https://aa.usno.navy.mil/api/seasons?year=2026) and [USNO signed declinations](https://aa.usno.navy.mil/faq/rs_solstices). The times below use UT rounded to a minute, treated as UTC.
+
+| Event | UTC | Reference | Illustrated | True scale |
+| --- | --- | ---: | ---: | ---: |
+| March equinox | 2026-03-20 14:46 | 0° | +0.0034° | +0.0034° |
+| June solstice | 2026-06-21 08:24 | +23.4° | +23.4366° | +23.4366° |
+| September equinox | 2026-09-23 00:05 | 0° | +0.0006° | +0.0006° |
+| December solstice | 2026-12-21 20:50 | −23.4° | −23.4365° | −23.4365° |
+
+The acceptance tolerance is **0.1° absolute** at these instants. This covers the rounded 23.4° target, the 23.44° catalogue tilt and approximate orbital elements. A relative tolerance is undefined at zero. Sampling midnight instead of the event time can move an equinox reading by several tenths of a degree. A separate pole check uses **0.01°** against the [JPL NAIF planetary constants](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc) BODY399 pole right ascension and declination at T = −2, −1, 0 and +0.5. The 1e−12 vector checks cover numerical normalization and transform agreement only.
+
+The 1800–2050 model keeps a fixed tilt relative to the J2000 ecliptic and omits higher precession terms, nutation and polar motion. It inherits the barycenter and time approximations above. The event checks do not establish a maximum error across the interval. Daily spin retains its illustrative prime meridian, so the model cannot predict local solar transit or precise sunrise times.
+
+### Other planetary axes checked for S0-01
+
+A J2000 spot check in both scales compared each surface's transformed +Y with the spin direction from the same NAIF kernel. The comparison converted equatorial pole angles into the JPL ecliptic frame, reversed the spin direction for retrograde Venus and Uranus and included the dominant periodic terms for Mars and Neptune. Approximate angular differences were Mercury 7°, Venus 2°, Earth below 0.01°, Mars 52°, Jupiter 3°, Saturn 38°, Uranus 101° and Neptune 53°. These compare full directions, not just tilt magnitudes. The seven non-Earth orientations remain illustrative and should not be used to infer dated seasons.
+
 ## Catalogue sources
 
 | Quantity | Reference and convention |

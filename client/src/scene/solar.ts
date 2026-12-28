@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { AU_KM, bodies, type BodyId } from '../data/astronomy'
-import { createDateOrbit, orbitPosition } from '../data/orbits'
+import { createDateOrbit, earthNorthPole, orbitPosition } from '../data/orbits'
 import { DAY, epoch, type Simulation } from '../state/model'
 import { createSurface } from './surfaces'
 import { createMinorSurface } from './minor'
@@ -197,6 +197,7 @@ export class SolarScene {
   private scratch: [number, number, number] = [0, 0, 0]
   private lookup = new Map(this.targets.map((t) => [t.id, t]))
   private local = new T.Vector3()
+  private earthPole = new T.Vector3()
   constructor() {
     const light = new T.PointLight(0xffffff, 2.8, 0, 0)
     this.group.add(light, ...this.belt)
@@ -234,6 +235,8 @@ export class SolarScene {
     // Ease unrelated artwork out as the subject fills the frame, while
     // preserving the actual size, orbital state and all true-scale views.
     const { realistic: real, ephemeris: dated } = settings
+    const utcMs = epoch + days * DAY
+    if (dated) this.earthPole.fromArray(earthNorthPole(utcMs, this.scratch))
     const scaleGoal = selected && !real ? T.MathUtils.smoothstep(distance / selected.radius, 17, 32) : 1
     this.contextScale =
       real || sim.flight
@@ -261,7 +264,7 @@ export class SolarScene {
       const { body, target, surface, line, trail, axis } = p
       const active = body.id === sim.selected
       const parent = body.parent && this.lookup.get(body.parent)
-      if (dated) p.dated?.update(epoch + days * DAY)
+      if (dated) p.dated?.update(utcMs)
       target.position.fromArray(sample(p, days, 0, dated, real, this.scratch))
       if (parent) {
         target.position.applyQuaternion(p.plane)
@@ -285,6 +288,7 @@ export class SolarScene {
         settings.effects,
         settings.quality,
         p.minor ? active || span < 70 : detail === body.id,
+        dated && body.id === 'earth' ? this.earthPole : undefined,
       )
       // The local +X meridian always faces the parent. Phases use the actual
       // orbital bearing rather than a uniform one-turn-per-period animation.
