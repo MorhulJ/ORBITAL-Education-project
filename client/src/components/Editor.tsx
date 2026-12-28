@@ -195,8 +195,8 @@ export function Editor({
           event.preventDefault()
           if (unavailable) return
           try {
-            if (editing) sandbox.edit(draft)
-            else sandbox.add(draft, plan?.recoil)
+            if (editing) sim.editBody(draft)
+            else sim.addBody(draft, plan?.recoil)
             done(draft.id)
           } catch (err) {
             setError((err as Error).message)
