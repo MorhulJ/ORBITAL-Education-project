@@ -33,7 +33,14 @@ const appearance: Record<string, Appearance> = {
 
 export interface Surface {
   group: THREE.Group
-  update(days: number, seconds: number, effects: boolean, quality: string, focused: boolean): void
+  update(
+    days: number,
+    seconds: number,
+    effects: boolean,
+    quality: string,
+    focused: boolean,
+    northPole?: THREE.Vector3,
+  ): void
   lock?(phase: number): void
   releaseDetail?(): void
   dispose(): void
@@ -51,7 +58,8 @@ export function createSurface(id: string): Surface {
   const group = new THREE.Group()
   group.name = body.name
   const axis = new THREE.Group()
-  axis.rotation.z = THREE.MathUtils.degToRad(body.tilt)
+  const tilt = THREE.MathUtils.degToRad(body.tilt)
+  axis.rotation.z = tilt
   // Give Saturn's tilted ring plane depth from the default +Z viewpoint.
   if (id === 'saturn') {
     axis.rotation.order = 'YXZ'
@@ -156,7 +164,10 @@ export function createSurface(id: string): Surface {
     lock(phase) {
       globe.rotation.y = phase
     },
-    update(days, seconds, effects, quality, focused) {
+    update(days, seconds, effects, quality, focused, northPole) {
+      // Daily spin stays local to the globe. Restore the composed pose on leaving date mode.
+      if (northPole) axis.quaternion.setFromUnitVectors(THREE.Object3D.DEFAULT_UP, northPole)
+      else if (id === 'earth') axis.rotation.set(0, 0, tilt)
       // LOD distances are in world units. Keep the projected switching
       // radius the same at both illustrated and astronomical scales.
       for (const lod of detailLevels) lod.levels[1].distance = group.scale.x * 25
