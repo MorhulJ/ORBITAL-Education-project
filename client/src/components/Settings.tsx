@@ -2,6 +2,7 @@ import { publicAssetUrl } from '../assetUrl'
 import { useEffect } from 'react'
 import { Modal } from './Elements'
 import type { Simulation, Settings } from '../state/model'
+import { useSimSelector, useSimSnapshot } from '../hooks/useSimulation'
 export const shortcuts = [
   ['Orbit camera', 'Drag'],
   ['Pan camera', 'Right drag'],
@@ -46,7 +47,8 @@ export function SettingsPanel({
   close: () => void
   change: (k: keyof Settings, v: boolean | string) => void
 }) {
-  const s = sim.settings
+  const s = useSimSnapshot(sim, 'settings')
+  const inLab = useSimSelector(sim, 'shell', (sh) => sh.inLab)
   useEffect(() => {
     const out = (e: PointerEvent) => {
       if (!(e.target as Element).closest('.settings,.settings-btn')) close()
@@ -69,11 +71,11 @@ export function SettingsPanel({
         </button>
       </div>
       <h3>Display</h3>
-      {toggle('orbits', sim.inLab ? 'Predicted paths' : 'Orbit paths')}
+      {toggle('orbits', inLab ? 'Predicted paths' : 'Orbit paths')}
       {toggle('labels', 'Body labels')}
       {toggle('trails', 'Motion trails')}
       {toggle('cinematic', 'Cinematic camera')}
-      {!sim.inLab && (
+      {!inLab && (
         <>
           <h3>Scale</h3>
           <div className="choice">

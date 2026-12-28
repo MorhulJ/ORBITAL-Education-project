@@ -11,7 +11,6 @@ import { PhotoPass, exportFrame } from './photo'
 import { bodies } from '../data/astronomy'
 interface Hooks {
   progress: (loaded: number, total: number) => void
-  tick: (fps: number) => void
   pick: (id: string) => void
   ready: () => void
   manual: () => void
@@ -311,7 +310,7 @@ export class World {
       this.fpsAt = now
     }
     this.resize()
-    if (!this.first) this.sim.update(dt)
+    if (!this.first) this.sim.update(dt, false)
     this.seconds += dt
     this.updateObjects()
     const focus = this.current.find((t) => t.id === this.sim.selected)
@@ -327,7 +326,8 @@ export class World {
     }
     if (now - this.hudAt > 130) {
       this.hudAt = now
-      this.hooks.tick(this.fps)
+      this.sim.setFps(this.fps)
+      this.sim.flush()
     }
   }
   private draw() {

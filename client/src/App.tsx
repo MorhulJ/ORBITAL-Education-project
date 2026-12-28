@@ -1,5 +1,5 @@
 import { publicAssetUrl } from './assetUrl'
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Boxes,
   Camera,
@@ -22,6 +22,7 @@ import {
   Menu,
 } from 'lucide-react'
 import { Simulation, type Settings, type Mode } from './state/model'
+import { useSimSelector } from './hooks/useSimulation'
 import { World } from './scene/world'
 import { fitSpan } from './controls/framing'
 import { IconButton } from './components/Elements'
@@ -39,8 +40,81 @@ import { scenarios } from './physics'
 
 const narrow = () => window.innerWidth < 880
 type Panel = 'settings' | 'help' | 'editor' | 'calendar' | 'science' | 'files' | null
+
+function FpsReadout({ sim }: { sim: Simulation }) {
+  const fps = useSimSelector(sim, 'fps', (n) => n)
+  return <span>{fps} FPS</span>
+}
+
+function StatusBar({ sim, openSettings }: { sim: Simulation; openSettings: () => void }) {
+  const lab = useSimSelector(sim, 'shell', (s) => s.inLab)
+  const showFps = useSimSelector(sim, 'settings', (s) => s.fps)
+  const realistic = useSimSelector(sim, 'settings', (s) => s.realistic)
+  return (
+    <div className="status">
+      {showFps && <FpsReadout sim={sim} />}
+      <button title="Open display settings" onClick={openSettings}>
+        {lab ? '1 Mm = 1,000 km' : realistic ? 'True scale' : 'Illustrated scale'}
+      </button>
+    </div>
+  )
+}
+
+function ViewTools({
+  sim,
+  world,
+  select,
+  change,
+}: {
+  sim: Simulation
+  world: React.RefObject<World | null>
+  select: (id: string | null) => void
+  change: (key: keyof Settings, value: string | boolean) => void
+}) {
+  const lab = useSimSelector(sim, 'shell', (s) => s.inLab)
+  const orbits = useSimSelector(sim, 'settings', (s) => s.orbits)
+  const labels = useSimSelector(sim, 'settings', (s) => s.labels)
+  return (
+    <section className="viewtools glass" aria-label="View controls">
+      <IconButton title="Zoom in" onClick={() => world.current?.rig.zoom(0.72)}>
+        <Plus />
+      </IconButton>
+      <IconButton title="Zoom out" onClick={() => world.current?.rig.zoom(1.39)}>
+        <Minus />
+      </IconButton>
+      <hr />
+      <IconButton title="Reset camera" onClick={() => select(null)}>
+        <Focus />
+      </IconButton>
+      <hr />
+      <IconButton
+        title={lab ? 'Predicted paths (O)' : 'Orbit paths (O)'}
+        aria-pressed={orbits}
+        onClick={() => change('orbits', !orbits)}
+      >
+        <Orbit />
+      </IconButton>
+      <IconButton
+        title="Body labels (L)"
+        aria-pressed={labels}
+        onClick={() => change('labels', !labels)}
+      >
+        <Tags />
+      </IconButton>
+    </section>
+  )
+}
+
 export default function App() {
   const [sim] = useState(() => new Simulation())
+  const modeValue = useSimSelector(sim, 'shell', (s) => s.mode)
+  const selected = useSimSelector(sim, 'shell', (s) => s.selected)
+  const flight = useSimSelector(sim, 'shell', (s) => s.flight)
+  const photo = useSimSelector(sim, 'shell', (s) => s.photo)
+  const hideUi = useSimSelector(sim, 'shell', (s) => s.hideUi)
+  const editing = useSimSelector(sim, 'shell', (s) => s.editing)
+  const sciencePanel = useSimSelector(sim, 'shell', (s) => s.sciencePanel)
+  const lab = modeValue === 'sandbox'
   const canvas = useRef<HTMLCanvasElement>(null),
     overlay = useRef<HTMLDivElement>(null)
   const world = useRef<World | null>(null)
@@ -50,6 +124,8 @@ export default function App() {
   const [sidebar, setSidebar] = useState(!narrow())
   const [progress, setProgress] = useState('')
   const [leg, setLeg] = useState(-1)
+  const [shot, setShot] = useState<Shot>('default')
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const tour = leg >= 0
   const draft = useRef<{ id?: string; duplicate: boolean; auto: boolean }>({
     duplicate: false,
@@ -59,30 +135,27 @@ export default function App() {
   const returning = useRef<string | null>(null)
   const trailPreference = useRef({ explore: false, sandbox: true })
   const wasPaused = useRef(false),
-    wasCinematic = useRef(false),
-    fps = useRef(0)
+    wasCinematic = useRef(false)
   const [message, setMessage] = useState('')
-  const [, refresh] = useReducer((i) => i + 1, 0)
-  const lab = sim.inLab,
-    s = sim.settings
+  const s = sim.settings
   function sidebarTo(value: boolean) {
     setSidebar(value)
     if (world.current) world.current.rig.sidebar = value
   }
   function stopTour() {
     if (sim.tour) {
-      s.cinematic = wasCinematic.current
+      sim.setSetting('cinematic', wasCinematic.current)
       sim.tour = false
       setLeg(-1)
     }
   }
-  function select(id: string | null, shot: Shot = 'default') {
+  function select(id: string | null, nextShot: Shot = 'default') {
     sim.sciencePanel = false
     stopTour()
     if (narrow()) sidebarTo(false)
     setPanel(null)
-    world.current?.focus(id, false, shot)
-    refresh()
+    setShot(nextShot)
+    world.current?.focus(id, false, nextShot)
   }
   function startTour() {
     if (tour) {
@@ -90,7 +163,7 @@ export default function App() {
       return
     }
     wasCinematic.current = s.cinematic
-    s.cinematic = true
+    sim.setSetting('cinematic', true)
     if (narrow()) sidebarTo(false)
     sim.tour = true
     sim.sciencePanel = false
@@ -100,6 +173,7 @@ export default function App() {
   function travel(index: number) {
     const i = (index + route.length) % route.length
     setLeg(i)
+    setShot(route[i][1])
     world.current?.focus(route[i][0], false, route[i][1])
   }
   function toggleFlight() {
@@ -114,7 +188,6 @@ export default function App() {
       sidebarTo(!narrow())
       select(returning.current)
     }
-    refresh()
   }
   function togglePhoto() {
     stopTour()
@@ -122,19 +195,15 @@ export default function App() {
     sim.sciencePanel = false
     if (!sim.photo) {
       prePhoto.current = { orbits: s.orbits, trails: s.trails, cinematic: s.cinematic }
-      s.orbits = false
-      s.trails = false
-      s.cinematic = false
-    } else Object.assign(s, prePhoto.current)
+      sim.assignSettings({ orbits: false, trails: false, cinematic: false })
+    } else sim.assignSettings(prePhoto.current)
     sim.photo = !sim.photo
     sim.hideUi = false
     setMessage('')
-    refresh()
   }
   function hide() {
     sim.hideUi = !sim.hideUi
     setMessage('')
-    refresh()
   }
   async function capture() {
     try {
@@ -146,10 +215,9 @@ export default function App() {
   }
   function setDate(days: number, byDate: boolean) {
     sim.setDays(days)
-    sim.settings.ephemeris = byDate
+    sim.setSetting('ephemeris', byDate)
     closePanel()
     if (!sim.flight) world.current?.focus(sim.selected, true, world.current.rig.shot)
-    refresh()
   }
   function openLab(tab: 'files' | 'science') {
     select(null)
@@ -160,7 +228,7 @@ export default function App() {
     stopTour()
     draft.current = { id, duplicate, auto: s.cinematic }
     wasPaused.current = sim.paused
-    s.cinematic = false
+    sim.setSetting('cinematic', false)
     sim.editing = true
     sim.placementSpan = fitSpan(sim.sandbox.bodies)
     sim.sciencePanel = false
@@ -171,17 +239,14 @@ export default function App() {
   }
   function change(key: keyof Settings, value: string | boolean) {
     if (key === 'cinematic') stopTour()
-    Object.assign(s, { [key]: value })
+    sim.setSetting(key, value as Settings[typeof key])
     if (key === 'realistic') world.current?.focus(sim.selected, true, world.current.rig.shot)
-    refresh()
   }
   function rate(index: number) {
     if (sim.speeds[index]) sim.setRate(sim.speeds[index])
-    refresh()
   }
   function pause() {
     sim.paused = !sim.paused
-    refresh()
   }
   function reset() {
     sim.reset()
@@ -194,7 +259,7 @@ export default function App() {
     trailPreference.current[sim.mode] = s.trails
     sim.mode = m
     sim.paused = false
-    s.trails = trailPreference.current[m]
+    sim.setSetting('trails', trailPreference.current[m])
     sidebarTo(true)
     select(null)
     if (narrow() && sim.inLab) sidebarTo(true)
@@ -203,7 +268,7 @@ export default function App() {
     if (panel === 'editor') {
       sim.paused = wasPaused.current
       sim.editing = false
-      s.cinematic = draft.current.auto
+      sim.setSetting('cinematic', draft.current.auto)
       world.current?.focus(null, true)
     }
     sim.sciencePanel = false
@@ -216,10 +281,10 @@ export default function App() {
     } catch {
       setMessage('Fullscreen is unavailable in this browser window.')
     }
-    refresh()
+    setIsFullscreen(!!document.fullscreenElement)
   }
   function preset(id: string) {
-    sim.sandbox.load(id)
+    sim.loadScenario(id)
     sim.paused = false
     select(null)
     setMessage(scenarios.find((p) => p.id === id)!.description)
@@ -227,16 +292,21 @@ export default function App() {
   const callback = useRef({ select, stopTour })
   callback.current = { select, stopTour }
   useEffect(() => {
+    const onFullscreen = () => setIsFullscreen(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', onFullscreen)
+    return () => document.removeEventListener('fullscreenchange', onFullscreen)
+  }, [])
+  useEffect(() => {
+    return sim.subscribe('notice', () => {
+      if (sim.getNoticeSnapshot().dateWarning) {
+        sim.dateWarning = false
+        setMessage('Outside 1800–2050. Continuing with illustrative positions.')
+      }
+    })
+  }, [sim])
+  useEffect(() => {
     try {
       const instance = new World(canvas.current!, overlay.current!, sim, {
-        tick: (n) => {
-          fps.current = n
-          if (sim.dateWarning) {
-            sim.dateWarning = false
-            setMessage('Outside 1800–2050. Continuing with illustrative positions.')
-          }
-          refresh()
-        },
         progress: (count, total) => setProgress(count + ' / ' + total),
         ready: () => setReady(true),
         pick: (id) => callback.current.select(id),
@@ -356,7 +426,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   })
   return (
-    <main className={sim.selected ? 'focused' : ''}>
+    <main className={selected ? 'focused' : ''}>
       <canvas
         ref={canvas}
         onClick={() => {
@@ -365,7 +435,7 @@ export default function App() {
         aria-label="Interactive 3D solar system. Drag to rotate, scroll to zoom, right drag to pan."
       />
       <div className="markers" ref={overlay} />
-      {!sim.editing && !sim.photo && (
+      {!editing && !photo && (
         <>
           <header>
             <div className="brand">
@@ -395,8 +465,8 @@ export default function App() {
                 </button>
               )}
               <IconButton
-                title={sim.flight ? 'Return to orbit (G)' : 'Free flight (G)'}
-                aria-pressed={sim.flight}
+                title={flight ? 'Return to orbit (G)' : 'Free flight (G)'}
+                aria-pressed={flight}
                 onClick={toggleFlight}
               >
                 <Navigation />
@@ -405,7 +475,7 @@ export default function App() {
                 <Camera />
               </IconButton>
               <IconButton className="fullscreen-btn" title="Fullscreen (F)" onClick={fullscreen}>
-                {document.fullscreenElement ? <Minimize /> : <Maximize />}
+                {isFullscreen ? <Minimize /> : <Maximize />}
               </IconButton>
               <IconButton
                 title="Settings"
@@ -436,11 +506,11 @@ export default function App() {
               </IconButton>
             </div>
           )}
-          {sim.flight && world.current ? (
-            <FlightTools sim={sim} world={world.current} close={toggleFlight} update={refresh} />
+          {flight && world.current ? (
+            <FlightTools sim={sim} world={world.current} close={toggleFlight} />
           ) : sidebar ? (
             <Library
-              key={sim.mode}
+              key={modeValue}
               sim={sim}
               select={select}
               collapse={() => sidebarTo(false)}
@@ -464,44 +534,18 @@ export default function App() {
               )}
             </IconButton>
           )}
-          {!sim.selected && !sim.flight && !sim.sciencePanel && (
-            <section className="viewtools glass" aria-label="View controls">
-              <IconButton title="Zoom in" onClick={() => world.current?.rig.zoom(0.72)}>
-                <Plus />
-              </IconButton>
-              <IconButton title="Zoom out" onClick={() => world.current?.rig.zoom(1.39)}>
-                <Minus />
-              </IconButton>
-              <hr />
-              <IconButton title="Reset camera" onClick={() => select(null)}>
-                <Focus />
-              </IconButton>
-              <hr />
-              <IconButton
-                title={lab ? 'Predicted paths (O)' : 'Orbit paths (O)'}
-                aria-pressed={s.orbits}
-                onClick={() => change('orbits', !s.orbits)}
-              >
-                <Orbit />
-              </IconButton>
-              <IconButton
-                title="Body labels (L)"
-                aria-pressed={s.labels}
-                onClick={() => change('labels', !s.labels)}
-              >
-                <Tags />
-              </IconButton>
-            </section>
+          {!selected && !flight && !sciencePanel && (
+            <ViewTools sim={sim} world={world} select={select} change={change} />
           )}
-          {sim.selected && (
+          {selected && (
             <Details
               sim={sim}
               select={select}
-              shot={world.current?.rig.shot ?? 'default'}
-              frame={(shot) => select(sim.selected, shot)}
+              shot={shot}
+              frame={(nextShot) => select(sim.selected, nextShot)}
               edit={edit}
               remove={(id) => {
-                sim.sandbox.remove(id)
+                sim.removeBody(id)
                 select(null)
               }}
             />
@@ -518,7 +562,7 @@ export default function App() {
             <span>Controls</span>
           </button>
           <Controls
-            key={'time-' + sim.mode}
+            key={'time-' + modeValue}
             sim={sim}
             calendarOpen={() => {
               stopTour()
@@ -529,18 +573,13 @@ export default function App() {
             pause={pause}
             home={() => select(null)}
           />
-          <div className="status">
-            {s.fps && <span>{fps.current} FPS</span>}
-            <button
-              title="Open display settings"
-              onClick={() => {
-                sim.sciencePanel = false
-                setPanel('settings')
-              }}
-            >
-              {lab ? '1 Mm = 1,000 km' : s.realistic ? 'True scale' : 'Illustrated scale'}
-            </button>
-          </div>
+          <StatusBar
+            sim={sim}
+            openSettings={() => {
+              sim.sciencePanel = false
+              setPanel('settings')
+            }}
+          />
           {panel === 'settings' && <SettingsPanel sim={sim} change={change} close={closePanel} />}
           {panel === 'help' && <Shortcuts close={closePanel} />}
           {panel === 'calendar' && <Calendar sim={sim} apply={setDate} close={closePanel} />}
@@ -558,11 +597,10 @@ export default function App() {
           )}
         </>
       )}
-      {sim.photo && !sim.hideUi && world.current && (
+      {photo && !hideUi && world.current && (
         <PhotoTools
           world={world.current}
           sim={sim}
-          update={refresh}
           close={togglePhoto}
           capture={capture}
           hide={hide}

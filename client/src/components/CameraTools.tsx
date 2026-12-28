@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import type { World } from '../scene/world'
 import type { Simulation } from '../state/model'
+import { useSimSelector } from '../hooks/useSimulation'
 import type { BodyId } from '../data/astronomy'
 import type { Shot } from '../controls/framing'
 import { IconButton, Close } from './Elements'
@@ -30,7 +31,7 @@ export const route: [BodyId, Shot, string][] = [
   ['neptune', 'horizon', 'Outer reaches'],
   ['pluto', 'default', 'Beyond Neptune'],
 ]
-type Props = { world: World; sim: Simulation; close: () => void; update: () => void }
+type Props = { world: World; sim: Simulation; close: () => void }
 function slider(
   title: string,
   label: string,
@@ -59,7 +60,8 @@ function slider(
     </label>
   )
 }
-export function FlightTools({ sim, world, close, update }: Props) {
+export function FlightTools({ sim, world, close }: Props) {
+  const flightSpeed = useSimSelector(sim, 'camera', (c) => c.flightSpeed)
   function hold(key: string, name: string) {
     const keys = world.rig.pilot.keys
     return (
@@ -86,9 +88,8 @@ export function FlightTools({ sim, world, close, update }: Props) {
       </div>
       {hold('w', 'Fly forward')}
       {hold('s', 'Fly backward')}
-      {slider('Speed', sim.flightSpeed + '×', -3, 4, 1, Math.log2(sim.flightSpeed), (v) => {
+      {slider('Speed', flightSpeed + '×', -3, 4, 1, Math.log2(flightSpeed), (v) => {
         sim.flightSpeed = 2 ** v
-        update()
       })}
       <Close title="Exit free flight" close={close} />
     </section>
@@ -99,32 +100,33 @@ export function PhotoTools({
   sim,
   world,
   close,
-  update,
   capture,
   hide,
   pause,
 }: Props & { capture: () => void; hide: () => void; pause: () => void }) {
-  const s = sim.settings
+  const fov = useSimSelector(sim, 'camera', (c) => c.fov)
+  const exposure = useSimSelector(sim, 'camera', (c) => c.exposure)
+  const paused = useSimSelector(sim, 'playback', (p) => p.paused)
+  const flight = useSimSelector(sim, 'shell', (sh) => sh.flight)
+  const cinematic = useSimSelector(sim, 'settings', (st) => st.cinematic)
   return (
     <section className="photo-hud glass" aria-label="Photo controls">
       <div className="photo-heading">
         <h3>Photo mode</h3>
         <p className="note">{world.dimensions}</p>
       </div>
-      {slider('Field of view', sim.fov + '°', 15, 75, 1, sim.fov, (v) => {
+      {slider('Field of view', fov + '°', 15, 75, 1, fov, (v) => {
         sim.fov = v
-        update()
       })}
       {slider(
         'Exposure',
-        (sim.exposure > 0 ? '+' : '') + sim.exposure.toFixed(1) + ' EV',
+        (exposure > 0 ? '+' : '') + exposure.toFixed(1) + ' EV',
         -3,
         3,
         0.1,
-        sim.exposure,
+        exposure,
         (v) => {
           sim.exposure = v
-          update()
         },
       )}
       <div className="photo-actions">
@@ -133,21 +135,19 @@ export function PhotoTools({
           onClick={() => {
             sim.exposure = 0
             sim.fov = 38
-            update()
           }}
         >
           <RotateCcw />
         </IconButton>
-        <IconButton title={sim.paused ? 'Resume time' : 'Pause time'} onClick={pause}>
-          {sim.paused ? <Play /> : <Pause />}
+        <IconButton title={paused ? 'Resume time' : 'Pause time'} onClick={pause}>
+          {paused ? <Play /> : <Pause />}
         </IconButton>
-        {!sim.flight && (
+        {!flight && (
           <IconButton
             title="Automatic orbit"
-            aria-pressed={s.cinematic}
+            aria-pressed={cinematic}
             onClick={() => {
-              s.cinematic = !s.cinematic
-              update()
+              sim.setSetting('cinematic', !cinematic)
             }}
           >
             <Orbit />

@@ -1,6 +1,7 @@
-import { useRef, useReducer, useCallback, useLayoutEffect, useEffect, type PointerEvent } from 'react'
+import { useRef, useCallback, useLayoutEffect, useEffect, type PointerEvent } from 'react'
 import { Minus, Plus, Scan, Grid2x2 } from 'lucide-react'
 import type { Simulation } from '../state/model'
+import { useSimSelector } from '../hooks/useSimulation'
 import { fitSpan, gridInterval, MAX_SPAN } from '../controls/framing'
 import { IconButton } from './Elements'
 import { minimumPlacementSpan, planePoint, wheelSpan } from '../controls/placement'
@@ -24,12 +25,11 @@ export function Placement({
   const toolbar = useRef<HTMLDivElement>(null)
   const pinching = useRef(false)
   const moving = useRef(false)
-  const [, update] = useReducer((i) => i + 1, 0)
+  const placementSpan = useSimSelector(sim, 'camera', (c) => c.placementSpan)
   const minSpan = minimumPlacementSpan(radius)
   const zoom = useCallback(
     (span: number) => {
       sim.placementSpan = Math.max(minSpan, Math.min(MAX_SPAN, span))
-      update()
     },
     [sim, minSpan],
   )
@@ -80,7 +80,7 @@ export function Placement({
     }
   }
   const step = gridInterval(rig.placement.span)
-  const percent = (100 * Math.log(MAX_SPAN / sim.placementSpan)) / Math.log(MAX_SPAN / minSpan)
+  const percent = (100 * Math.log(MAX_SPAN / placementSpan)) / Math.log(MAX_SPAN / minSpan)
   return (
     <>
       <div
@@ -151,8 +151,8 @@ export function Placement({
         </span>
         <IconButton
           title="Zoom out"
-          disabled={sim.placementSpan >= MAX_SPAN}
-          onClick={() => zoom(sim.placementSpan * 1.5)}
+          disabled={placementSpan >= MAX_SPAN}
+          onClick={() => zoom(placementSpan * 1.5)}
         >
           <Minus />
         </IconButton>
@@ -170,8 +170,8 @@ export function Placement({
         />
         <IconButton
           title="Zoom in"
-          disabled={sim.placementSpan <= minSpan}
-          onClick={() => zoom(sim.placementSpan / 1.5)}
+          disabled={placementSpan <= minSpan}
+          onClick={() => zoom(placementSpan / 1.5)}
         >
           <Plus />
         </IconButton>

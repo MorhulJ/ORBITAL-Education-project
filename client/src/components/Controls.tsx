@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
 import { Simulation, epoch, speedName } from '../state/model'
+import { useSimSnapshot } from '../hooks/useSimulation'
 import { IconButton } from './Elements'
 const calendar = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
@@ -23,6 +24,32 @@ function time(seconds: number) {
   return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.floor(seconds) % 60]
     .map((n) => String(n).padStart(2, '0'))
     .join(':')
+}
+function ClockReadout({ sim, calendarOpen }: { sim: Simulation; calendarOpen: () => void }) {
+  const clock = useSimSnapshot(sim, 'clock')
+  const date = new Date(epoch + clock.days * 86400000)
+  return (
+    <button
+      disabled={clock.inLab}
+      onClick={calendarOpen}
+      aria-label={clock.inLab ? 'Simulated time elapsed' : 'Simulation calendar (T)'}
+      className="date"
+      title={
+        clock.inLab
+          ? 'Simulated time elapsed'
+          : 'Simulation calendar · ' +
+            (clock.ephemeris ? 'Approximate planetary positions' : 'Illustrative starting positions')
+      }
+    >
+      {clock.inLab ? <Clock3 size={19} /> : <CalendarDays size={19} />}
+      <div>
+        <strong>{clock.inLab ? time(clock.sandboxTime) : calendar.format(date)}</strong>
+        <small>
+          {clock.inLab ? 'Elapsed time' : date.toISOString().split('T')[1].slice(0, 8) + ' UTC'}
+        </small>
+      </div>
+    </button>
+  )
 }
 export function Controls({
   sim,
@@ -39,6 +66,7 @@ export function Controls({
   calendarOpen: () => void
   rate: (n: number) => void
 }) {
+  const playback = useSimSnapshot(sim, 'playback')
   const [menu, setMenu] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -56,32 +84,10 @@ export function Controls({
     }
   }, [])
   const speeds = sim.speeds,
-    i = speeds.indexOf(sim.rate)
-  const date = new Date(epoch + sim.days * 86400000)
+    i = speeds.indexOf(playback.rate)
   return (
     <section className="dock glass" aria-label="Simulation controls">
-      <button
-        disabled={sim.inLab}
-        onClick={calendarOpen}
-        aria-label={sim.inLab ? 'Simulated time elapsed' : 'Simulation calendar (T)'}
-        className="date"
-        title={
-          sim.inLab
-            ? 'Simulated time elapsed'
-            : 'Simulation calendar · ' +
-              (sim.settings.ephemeris
-                ? 'Approximate planetary positions'
-                : 'Illustrative starting positions')
-        }
-      >
-        {sim.inLab ? <Clock3 size={19} /> : <CalendarDays size={19} />}
-        <div>
-          <strong>{sim.inLab ? time(sim.sandbox.time) : calendar.format(date)}</strong>
-          <small>
-            {sim.inLab ? 'Elapsed time' : date.toISOString().split('T')[1].slice(0, 8) + ' UTC'}
-          </small>
-        </div>
-      </button>
+      <ClockReadout sim={sim} calendarOpen={calendarOpen} />
       <div className="divider" />
       <div className="playback">
         <IconButton title="Reset simulation (R)" onClick={reset}>
@@ -92,10 +98,10 @@ export function Controls({
         </IconButton>
         <IconButton
           className="play"
-          title={sim.paused ? 'Play (Space)' : 'Pause (Space)'}
+          title={playback.paused ? 'Play (Space)' : 'Pause (Space)'}
           onClick={pause}
         >
-          {sim.paused ? (
+          {playback.paused ? (
             <Play fill="currentColor" />
           ) : (
             <Pause size={18} fill="currentColor" strokeWidth={3} />
@@ -109,7 +115,7 @@ export function Controls({
         <input
           aria-label="Simulation speed"
           title="Simulation speed"
-          aria-valuetext={speedName(sim.rate)}
+          aria-valuetext={speedName(playback.rate)}
           type="range"
           min={0}
           max={speeds.length - 1}
@@ -123,7 +129,7 @@ export function Controls({
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
         >
-          {speedName(sim.rate)}
+          {speedName(playback.rate)}
           <ChevronDown size={14} />
         </button>
         {menu && (

@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { Download, Upload, Save, Trash2, FolderOpen } from 'lucide-react'
 import { STEP, measure, parseSnapshot, type ScenarioSnapshot, type Vec3 } from '../physics'
 import type { Simulation } from '../state/model'
+import { useSimSelector, useSimSnapshot } from '../hooks/useSimulation'
 import { Close, IconButton } from './Elements'
 import '../styles/sandbox.css'
 
@@ -17,6 +18,11 @@ function xyz(v: Vec3) {
 function Science({ sim }: { sim: Simulation }) {
   const { sandbox: s } = sim
   const [metric, setMetric] = useState<Metric>('energy')
+  useSimSnapshot(sim, 'telemetry')
+  const overlays = useSimSnapshot(sim, 'overlays')
+  const paused = useSimSelector(sim, 'playback', (p) => p.paused)
+  const trails = useSimSelector(sim, 'settings', (st) => st.trails)
+  const orbits = useSimSelector(sim, 'settings', (st) => st.orbits)
 
   const state = measure(s.bodies)
   const drift =
@@ -45,7 +51,6 @@ function Science({ sim }: { sim: Simulation }) {
     ['trails', 'Trails · solid'],
     ['orbits', 'Predictions · dashed'],
   ] as const
-  const [, redraw] = useState(0)
   return (
     <>
       <div className="lab-caption">
@@ -92,7 +97,7 @@ function Science({ sim }: { sim: Simulation }) {
         </svg>
         <div className="lab-caption">
           <span>{low.toPrecision(6)} J</span>
-          <span>{sim.paused ? 'Paused' : 'Now'}</span>
+          <span>{paused ? 'Paused' : 'Now'}</span>
         </div>
       </div>
       <dl className="lab-metrics lab-magnitude">
@@ -111,7 +116,7 @@ function Science({ sim }: { sim: Simulation }) {
       </dl>
       <h3>Scene overlays</h3>
       {switches.map(([key, label, color]) => {
-        const checked = key === 'trails' || key === 'orbits' ? sim.settings[key] : s.overlays[key]
+        const checked = key === 'trails' ? trails : key === 'orbits' ? orbits : overlays[key]
         return (
           <button
             className="switch"
@@ -119,9 +124,8 @@ function Science({ sim }: { sim: Simulation }) {
             role="switch"
             aria-checked={checked}
             onClick={() => {
-              if (key === 'trails' || key === 'orbits') sim.settings[key] = !checked
-              else s.overlays[key] = !checked
-              redraw((i) => i + 1)
+              if (key === 'trails' || key === 'orbits') sim.setSetting(key, !checked)
+              else sim.setOverlay(key, !checked)
             }}
           >
             <span style={{ color }}>{label}</span>
@@ -174,7 +178,7 @@ function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => voi
     setSaved(all)
   }
   function restore(record: ScenarioSnapshot) {
-    sim.sandbox.restore(record)
+    sim.restoreScenario(record)
     setName(record.name)
     loaded(record.name)
   }

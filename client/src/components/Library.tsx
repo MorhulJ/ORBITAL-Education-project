@@ -20,6 +20,7 @@ import { useState, useEffect } from 'react'
 import { bodies } from '../data/astronomy'
 import { scenarios, limits } from '../physics'
 import type { Simulation } from '../state/model'
+import { useSimSelector, useSimSnapshot } from '../hooks/useSimulation'
 import { IconButton, Thumb } from './Elements'
 const presetIcons = {
   orbit: Orbit,
@@ -39,9 +40,10 @@ interface Props {
 }
 export function Library({ sim, collapse, select, add, preset, open }: Props) {
   const [query, setQuery] = useState('')
-  const lab = sim.inLab
+  const lab = useSimSelector(sim, 'shell', (s) => s.inLab)
+  const selected = useSimSelector(sim, 'shell', (s) => s.selected)
+  const roster = useSimSnapshot(sim, 'roster')
   const [expanded, setExpanded] = useState<string[]>(['earth'])
-  const selected = sim.selected
   const groupOf = (id: string) => {
     const b = bodies.find((b) => b.id === id)
     return b?.parent || (b?.kind === 'Dwarf planet' || b?.kind === 'Comet' ? 'minor' : '')
@@ -54,15 +56,15 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
   const toggle = (id: string) =>
     setExpanded(expanded.includes(id) ? expanded.filter((x) => x !== id) : [...expanded, id])
   const items = lab
-    ? sim.sandbox.bodies
+    ? roster.bodies
     : bodies.filter((b) => (b.name + ' ' + b.kind).toLowerCase().includes(query.trim().toLowerCase()))
-  function row(b: (typeof items)[number], child = false) {
+  function row(b: { id: string; name: string; color: string }, child = false) {
     return (
       <button
         className={'body-row ' + (child ? 'satellite' : '')}
         key={b.id}
         onClick={() => select(b.id)}
-        aria-pressed={sim.selected === b.id}
+        aria-pressed={selected === b.id}
         title={'Focus on ' + b.name}
       >
         {child && <CornerDownRight size={14} />}
@@ -70,7 +72,7 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
           <Thumb id={b.id} color={lab ? b.color : undefined} />
         </span>
         <span className="objname">{b.name}</span>
-        {sim.selected === b.id && <Scan size={16} />}
+        {selected === b.id && <Scan size={16} />}
       </button>
     )
   }
@@ -90,7 +92,7 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
               <button
                 key={scenario.id}
                 title={scenario.description}
-                aria-pressed={sim.sandbox.scenarioId === scenario.id}
+                aria-pressed={roster.scenarioId === scenario.id}
                 onClick={() => preset(scenario.id)}
               >
                 <Icon size={17} />
