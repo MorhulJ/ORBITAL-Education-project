@@ -19,6 +19,9 @@ import {
 import { Pilot } from './pilot'
 import { PlacementView } from './placement'
 const delta = new T.Vector3()
+const rightVec = new T.Vector3()
+const upVec = new T.Vector3()
+const backVec = new T.Vector3()
 const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
 interface Flight {
   from: T.Vector3
@@ -40,6 +43,11 @@ export class CameraRig {
   private height = 0
   private desiredZoom = 1
   private autoFit = true
+  private hasManualView = false
+  private userDirty = false
+  private resizeFramed = false
+  private userDistance = 0
+  private framedIds: string[] = []
   sidebar = true
   pilot: Pilot
   shot: Shot = 'default'
@@ -71,6 +79,9 @@ export class CameraRig {
       this.autoDistance = 0
       this.desiredZoom = 1
       this.autoFit = false
+      this.hasManualView = true
+      this.userDirty = true
+      this.resizeFramed = false
       manual()
     })
     this.syncOffset(1)
@@ -112,6 +123,85 @@ export class CameraRig {
     this.camera.fov = sim.photo ? sim.fov : BASE_FOV
     this.camera.setViewOffset(w, h, -this.offset.x, -this.offset.y, w, h)
   }
+  private clearManualView() {
+    this.hasManualView = false
+    this.userDirty = false
+    this.resizeFramed = false
+    this.userDistance = 0
+    this.framedIds = []
+  }
+  private captureManualFrame() {
+    const w = this.width
+    const h = this.height
+    if (w <= 0 || h <= 0) return
+    this.userDistance = this.controls.getDistance()
+    this.camera.matrixWorldInverse.copy(this.camera.matrixWorld).invert()
+    const focal = h / (2 * Math.tan((this.camera.fov * Math.PI) / 360))
+    const ids: string[] = []
+    for (const t of this.targets) {
+      if (t.hidden) continue
+      delta.copy(t.position).applyMatrix4(this.camera.matrixWorldInverse)
+      const depth = -delta.z
+      if (depth <= t.radius) continue
+      const rPx = (focal * t.radius) / Math.sqrt(depth * depth - t.radius * t.radius)
+      delta.applyMatrix4(this.camera.projectionMatrix)
+      const x = ((delta.x + 1) * w) / 2
+      const y = ((1 - delta.y) * h) / 2
+      if (x - rPx >= 0 && x + rPx <= w && y - rPx >= 0 && y + rPx <= h) ids.push(t.id)
+    }
+    this.framedIds = ids
+  }
+  private fitFramedDistance(focus?: Target) {
+    const w = this.width
+    const h = this.height
+    if (!this.framedIds.length || w <= 0 || h <= 0) return this.userDistance
+    const tv = Math.tan((this.camera.fov * Math.PI) / 360)
+    const th = tv * (w / h)
+    const offX = -this.offset.x
+    const offY = -this.offset.y
+    const padX = Math.max(Math.min(w, h) * 0.03, Math.min(w * 0.1, 36))
+    const padY = Math.min(w, h) * 0.03
+    const area = this.region
+    const pxMin = focus ? Math.max(0, area.x) : Math.max(padX, Math.min(w * 0.45, area.x + 8))
+    const pxMax = focus
+      ? Math.min(w, area.x + area.width)
+      : Math.min(w - padX, Math.max(w * 0.55, area.x + area.width - 8))
+    const pyMin = focus ? Math.max(0, area.y) : Math.max(padY, Math.min(h * 0.45, area.y + 8))
+    const pyMax = focus
+      ? Math.min(h, area.y + area.height)
+      : Math.min(h - padY, Math.max(h * 0.55, area.y + area.height - 8))
+    const sLeft = th * ((2 * (pxMin + offX)) / w - 1)
+    const sRight = th * ((2 * (pxMax + offX)) / w - 1)
+    const sTop = tv * (1 - (2 * (pyMin + offY)) / h)
+    const sBottom = tv * (1 - (2 * (pyMax + offY)) / h)
+    const left = sLeft < -1e-4 ? sLeft : th * ((2 * offX) / w - 1)
+    const right = sRight > 1e-4 ? sRight : th * ((2 * (w + offX)) / w - 1)
+    const top = sTop > 1e-4 ? sTop : tv * (1 - (2 * offY) / h)
+    const bottom = sBottom < -1e-4 ? sBottom : tv * (1 - (2 * (h + offY)) / h)
+    const target = this.controls.target
+    backVec.subVectors(this.camera.position, target)
+    if (backVec.lengthSq() <= 1e-24) return this.userDistance
+    backVec.normalize()
+    rightVec.crossVectors(this.camera.up, backVec)
+    if (rightVec.lengthSq() <= 1e-10) rightVec.set(1, 0, 0).applyQuaternion(this.camera.quaternion)
+    else rightVec.normalize()
+    upVec.crossVectors(backVec, rightVec).normalize()
+    let required = 0
+    for (const t of this.targets) {
+      if (t.hidden || !this.framedIds.includes(t.id)) continue
+      delta.subVectors(t.position, target)
+      const xc = delta.dot(rightVec)
+      const yc = delta.dot(upVec)
+      const zb = delta.dot(backVec)
+      let need = zb + t.radius * 1.05
+      if (right > 1e-4) need = Math.max(need, zb + (xc + t.radius * Math.hypot(1, right)) / right)
+      if (left < -1e-4) need = Math.max(need, zb + (xc - t.radius * Math.hypot(1, left)) / left)
+      if (top > 1e-4) need = Math.max(need, zb + (yc + t.radius * Math.hypot(1, top)) / top)
+      if (bottom < -1e-4) need = Math.max(need, zb + (yc - t.radius * Math.hypot(1, bottom)) / bottom)
+      required = Math.max(required, need)
+    }
+    return required
+  }
   setFlight(enabled: boolean) {
     if (enabled === this.sim.flight) return
     this.sim.flight = enabled
@@ -120,6 +210,7 @@ export class CameraRig {
     this.autoDistance = 0
     this.desiredZoom = 1
     this.autoFit = false
+    this.clearManualView()
     if (enabled) {
       this.sim.selected = null
       this.shot = 'default'
@@ -167,6 +258,7 @@ export class CameraRig {
     }
     const { camera, controls: c } = this
     this.autoFit = true
+    this.clearManualView()
     this.desiredZoom = 1
     c.enableDamping = false
     c.update()
@@ -199,6 +291,9 @@ export class CameraRig {
     this.flight = undefined
     this.autoFit = false
     this.autoDistance = 0
+    this.hasManualView = true
+    this.userDirty = true
+    this.resizeFramed = false
     this.desiredZoom = T.MathUtils.clamp(this.desiredZoom * factor, 0.04, 24)
   }
   update(dt: number, focus?: Target) {
@@ -217,9 +312,12 @@ export class CameraRig {
       this.finish()
       return
     }
+    const nextW = this.canvas.clientWidth
+    const nextH = this.canvas.clientHeight
+    const viewportChanged = nextW !== this.width || nextH !== this.height
     const sig = [
-      this.canvas.clientWidth,
-      this.canvas.clientHeight,
+      nextW,
+      nextH,
       this.sim.sheetHeight,
       this.sidebar,
       this.sim.photo,
@@ -228,7 +326,14 @@ export class CameraRig {
     ].join('|')
     const resized = this.lastFraming !== sig
     this.lastFraming = sig
-    this.syncOffset(1 - Math.exp(-dt * 9))
+    if (viewportChanged && !this.autoFit && this.hasManualView && !this.sim.flight && !this.sim.photo) {
+      if (this.userDirty) {
+        this.captureManualFrame()
+        this.userDirty = false
+      }
+      this.resizeFramed = true
+    }
+    this.syncOffset(viewportChanged ? 1 : 1 - Math.exp(-dt * 9))
     if (this.sim.flight) {
       this.pilot.update(dt, this.targets)
       this.finish()
@@ -254,6 +359,26 @@ export class CameraRig {
     }
     c.maxDistance = this.sim.inLab ? 500000 : 30000
     c.minDistance = focus ? focus.radius * 1.024 : 1e-8
+    if (
+      resized &&
+      !this.autoFit &&
+      this.hasManualView &&
+      this.resizeFramed &&
+      !sheet &&
+      !this.sheetTransition &&
+      !this.sim.photo &&
+      !f
+    ) {
+      const distance = T.MathUtils.clamp(
+        Math.max(this.userDistance, this.fitFramedDistance(focus)),
+        c.minDistance,
+        c.maxDistance,
+      )
+      backVec.subVectors(camera.position, c.target)
+      if (backVec.lengthSq() > 1e-24) {
+        camera.position.copy(c.target).addScaledVector(backVec.normalize(), distance)
+      }
+    }
     if (f) {
       f.t = Math.min(1, f.t + dt / f.duration)
       const u = ease(f.t)

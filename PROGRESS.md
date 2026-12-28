@@ -11,10 +11,13 @@
 | B09 | Desktop and mobile viewport checks passed except the inherited resize defect. | Client area, S0-02. |
 | B10 | Pending second-developer review. | Assign the other developer for each review group. No reviewer sign-off recorded. |
 | S0-01 | Dated Earth pole and seasonal regression implemented locally on Yaroslav from c04f161. | Client and science review pending. See [reference checks](ASTRONOMY.md#earth-seasons-in-by-date-mode). |
+| S0-02 | Sandbox post-interaction camera resize framing implemented locally on Denis from `cc549fb`. | Client review pending. Original tests, editor zoom and user orbit angle preserved. |
 
 **Work in progress.** Local Phase B handoff on Yaroslav, base `145b86b`. No other developer assignment recorded here. Add one row per active ID, owner and branch. Preserve concurrent entries. No automatic staging, commits, push, merge or deployment.
 
 ## Current verification
+
+- S0-02, 2026-12-28. Base `cc549fb` on `Denis`. Reproduced the resize defect first: `client/tests/resize.test.ts` failed 2/4 before the fix (`Aeris` at x=483.6 px on 390×844; zoomed `Solis` clipped on portrait resize), and browser reproduction on the unmodified build cut off `Aeris` and hid its label on 390×844 after dragging a paused Sandbox orbit. After updating `CameraRig` in `client/src/controls/camera.ts` to snap view offsets on viewport size change and analytically fit previously framed spheres along the user's preserved viewing direction/target with edge margin, `npm test` passed 64/64 (including the original 50 and 10 seasonal tests), `npm run test:architecture` passed (science compile + 2/2), `npm run build` succeeded (`index-DHVtzSGS.js`), and targeted Prettier passed on both changed files. Headless browser verification at `1440×900` → `390×844` → `844×390` → `1440×900` without Reset camera kept both `Solis` and `Aeris` meshes and labels visible across all viewports (390×844 `Aeris` label right edge 359.6 px; restored 1440×900 matched pre-resize label coordinates identically), with 0 console errors. Placement editor zoom controls verified on `1440×900` and `390×844` on the prior fix build before the final margin tweak (`padX`), not re-run in the browser after the `padX` tweak; unit editor zoom test passed on the final build. Physical mobile devices and non-Chromium browsers were not tested.
 
 - S0-01, 2026-12-28. Before the fix all eight 2026 scene cases failed in both scales (June −0.149°, December +0.153°). After the fix all eight passed within 0.1°. Node 24.16.0 passed 60/60 client tests including the original 50, science compilation, 2/2 architecture checks, production build and targeted Prettier checks. Chrome 159 with software WebGL reopened all four UTC events in both scales at 1440×900 and 390×844 on the production build. No captured warnings, console errors or HTTP errors. The scene tests measured declination. The browser checks verified calendar and scale controls.
 
@@ -27,6 +30,6 @@
 ## Remaining work and known risks
 
 - [ADRs 0001–0008](docs/adr/) are accepted. Module assemblies, internal contexts and public registration are in place. Contract projects start with actual consumers. Store migration, route changes, authentication, real providers, business endpoints and migrations remain future work.
-- Next, B10 review, S0-01 review and S0-02 resize via TDD. S0-03–08 cover the root refresh, screens, localization, accessibility, payload and physical devices. S0-09–11 cover provider, database and competition readiness. S1–S4 remain planned.
+- Next, B10 review, S0-01 review, S0-02 review. S0-03–08 cover the root refresh, screens, localization, accessibility, payload and physical devices. S0-09–11 cover provider, database and competition readiness. S1–S4 remain planned.
 - **Before publication** review the authoritative TZ for planning details, confirm restricted prompt custody and run the remote checks only after authorization. No live PostgreSQL roles, physical device coverage, AI eligibility or load capacity verified.
 - **Historical evidence** in [VERIFICATION](VERIFICATION.md) and Phase A predates this work. The prior main CI and Pages results cannot certify these local workflow changes.
