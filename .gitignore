@@ -34,3 +34,16 @@ playwright-report/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Server build output and local IDE settings
+server/**/bin/
+server/**/obj/
+TestResults/
+.vs/
+*.user
+*.suo
+appsettings.Local.json
+
+# Private AI evidence
+ORBITAL-chat.md
+/restricted/

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <ProjectReference Include="../Modules/Identity/Orbital.Identity.csproj" />
+    <ProjectReference Include="../Modules/Classrooms/Orbital.Classrooms.csproj" />
+    <ProjectReference Include="../Modules/Lessons/Orbital.Lessons.csproj" />
+    <ProjectReference Include="../Modules/Progress/Orbital.Progress.csproj" />
+    <ProjectReference Include="../Modules/Guide/Orbital.Guide.csproj" />
+  </ItemGroup>
+</Project>
