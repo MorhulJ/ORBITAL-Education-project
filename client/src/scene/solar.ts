@@ -2,6 +2,7 @@ import * as T from 'three'
 import { AU_KM, bodies, type BodyId } from '../data/astronomy'
 import { createDateOrbit, earthNorthPole, orbitPosition } from '../data/orbits'
 import { DAY, epoch, type Simulation } from '../state/model'
+import { PlanetTextures } from './surfaces/assets'
 import { createSurface } from './surfaces'
 import { createMinorSurface } from './minor'
 
@@ -89,10 +90,10 @@ function beltLayer(index: number) {
   return mesh
 }
 
-function makePlanet(body: (typeof bodies)[number]) {
+function makePlanet(body: (typeof bodies)[number], assets: PlanetTextures) {
   const minor =
     (!!body.parent && body.id !== 'moon') || body.kind === 'Dwarf planet' || body.kind === 'Comet'
-  const surface = minor ? createMinorSurface(body) : createSurface(body.id)
+  const surface = minor ? createMinorSurface(body, assets) : createSurface(body.id, assets)
   const [radius, axis, angle] = layout[body.id]
   // The lunar inclination is ecliptic. For other satellites use the parent's
   // equatorial plane as an approximation of the local Laplace plane.
@@ -185,8 +186,9 @@ function sample(
 
 export class SolarScene {
   group = new T.Group()
-  private planets = bodies.map(makePlanet)
-  targets = this.planets.map((p) => p.target)
+  private assets: PlanetTextures
+  private planets: Model[]
+  targets: Target[]
   private belt = [0, 1, 2, 3, 4, 5, 6, 7].map(beltLayer)
   private real?: boolean
   private dated?: boolean
@@ -195,10 +197,14 @@ export class SolarScene {
   private contextScale = 1
   private prevTime = 0
   private scratch: [number, number, number] = [0, 0, 0]
-  private lookup = new Map(this.targets.map((t) => [t.id, t]))
+  private lookup: Map<string, Target>
   private local = new T.Vector3()
   private earthPole = new T.Vector3()
-  constructor() {
+  constructor(renderer?: T.WebGLRenderer) {
+    this.assets = new PlanetTextures(renderer)
+    this.planets = bodies.map((body) => makePlanet(body, this.assets))
+    this.targets = this.planets.map((p) => p.target)
+    this.lookup = new Map(this.targets.map((t) => [t.id, t]))
     const light = new T.PointLight(0xffffff, 2.8, 0, 0)
     this.group.add(light, ...this.belt)
     for (const p of this.planets) this.group.add(p.surface.group, p.line, p.trail)
@@ -287,7 +293,7 @@ export class SolarScene {
         seconds,
         settings.effects,
         settings.quality,
-        p.minor ? active || span < 70 : detail === body.id,
+        p.minor ? active || (span < 30 && seconds > 0 && !target.hidden) : detail === body.id,
         dated && body.id === 'earth' ? this.earthPole : undefined,
       )
       // The local +X meridian always faces the parent. Phases use the actual
@@ -345,6 +351,7 @@ export class SolarScene {
       mesh.material.dispose()
       mesh.dispose()
     }
+    this.assets.dispose()
     this.group.clear()
   }
 }

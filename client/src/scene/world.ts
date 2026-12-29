@@ -70,8 +70,20 @@ export class World {
     T.DefaultLoadingManager.onLoad = () => {
       this.loaded = true
     }
-    this.sky = new Sky()
-    this.solar = new SolarScene()
+    // Choose economy once at startup. A manual quality change always takes precedence.
+    const device = navigator as Navigator & {
+      deviceMemory?: number
+      connection?: { saveData?: boolean }
+    }
+    if (
+      sim.settings.quality === 'High' &&
+      (device.connection?.saveData ||
+        (device.deviceMemory ?? 8) <= 4 ||
+        navigator.hardwareConcurrency <= 2)
+    )
+      sim.setSetting('quality', 'Low')
+    this.sky = new Sky(sim.settings.quality)
+    this.solar = new SolarScene(this.renderer)
     this.lab = new LabScene()
     this.scene.add(this.sky.group, this.solar.group, this.lab.group, new T.AmbientLight(0xffffff, 0.18))
     this.rig = new CameraRig(canvas, sim, hooks.manual)

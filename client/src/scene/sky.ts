@@ -1,4 +1,4 @@
-import { publicAssetUrl } from '../assetUrl'
+import { bitmapMap, release } from './surfaces/assets'
 import * as THREE from 'three'
 
 const STAR_COUNT = 39_000
@@ -132,34 +132,46 @@ export class Sky {
       `,
     }),
   )
-  private disposed = false
+  private request?: AbortController
+  private width = 0
   private loadedAt: number | undefined
 
-  constructor() {
+  constructor(quality: string) {
     this.group.renderOrder = -1000
     this.panorama.renderOrder = -1
     this.panorama.rotation.set(-0.355, Math.PI / 2 - 0.24, 0.39, 'XZY')
     this.group.add(this.panorama, this.stars)
-    new THREE.TextureLoader().load(
-      publicAssetUrl('sky.jpg'),
-      (map) => {
-        if (this.disposed) {
-          map.dispose()
-          return
-        }
+    this.selectMap(quality)
+  }
+
+  private selectMap(quality: string) {
+    const width = quality === 'Ultra' ? 8192 : quality === 'Low' ? 2048 : 4096
+    if (this.width === width) return
+    this.width = width
+    this.request?.abort()
+    this.request = new AbortController()
+    const { signal } = this.request
+    const path = width === 8192 ? 'sky.jpg' : width === 2048 ? 'economy/sky-low.jpg' : 'economy/sky.jpg'
+    THREE.DefaultLoadingManager.itemStart(path)
+    bitmapMap(path, width, signal)
+      .then((map) => {
+        if (!map) return
+        if (signal.aborted) return release(map)
         map.wrapS = THREE.RepeatWrapping
         map.generateMipmaps = false
         map.minFilter = THREE.LinearFilter
-        this.panorama.material.uniforms.skyMap.value = map
-      },
-      undefined,
-      () => {
-        // The procedural star field remains available without the panorama.
-      },
-    )
+        const sky = this.panorama.material.uniforms.skyMap
+        if (sky.value) release(sky.value)
+        sky.value = map
+      })
+      .catch(() => {
+        // Retain the previous panorama or the procedural star field.
+      })
+      .finally(() => THREE.DefaultLoadingManager.itemEnd(path))
   }
 
   update(camera: THREE.PerspectiveCamera, seconds: number, effects: boolean, quality: string) {
+    this.selectMap(quality)
     this.group.position.copy(camera.position)
     const sky = this.panorama.material.uniforms
     if (sky.skyMap.value) {
@@ -176,8 +188,9 @@ export class Sky {
   }
 
   dispose() {
-    this.disposed = true
-    this.panorama.material.uniforms.skyMap.value?.dispose()
+    this.request?.abort()
+    const map = this.panorama.material.uniforms.skyMap.value
+    if (map) release(map)
     this.panorama.geometry.dispose()
     this.panorama.material.dispose()
     this.stars.geometry.dispose()

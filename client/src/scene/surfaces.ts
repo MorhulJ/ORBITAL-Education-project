@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { bodies } from '../data/astronomy'
+import type { PlanetTextures } from './surfaces/assets'
 import { SurfaceMaps } from './surfaces/textures'
 import { planetVertex, planetFragment, atmosphereFragment, ringFragment } from './surfaces/planet.glsl'
 import { solarFragment, coronaVertex, coronaFragment } from './surfaces/solar.glsl'
@@ -51,7 +52,7 @@ export interface Surface {
 let spheres: [THREE.SphereGeometry, THREE.SphereGeometry] | undefined
 let instances = 0
 
-export function createSurface(id: string): Surface {
+export function createSurface(id: string, assets: PlanetTextures): Surface {
   const body = bodies.find((entry) => entry.id === id)
   if (!body) throw new Error(`Unknown celestial body: ${id}`)
   const style = appearance[body.id]
@@ -67,7 +68,7 @@ export function createSurface(id: string): Surface {
   }
   group.add(axis)
 
-  const maps = new SurfaceMaps()
+  const maps = new SurfaceMaps(assets)
   const albedo = maps.uniform(id, body.color)
   const atmosphere = style.atmosphere
   const outer = 1 + (atmosphere?.[1] ?? 0)
@@ -159,7 +160,7 @@ export function createSurface(id: string): Surface {
   return {
     group,
     releaseDetail() {
-      maps.update('Low', false)
+      maps.releaseDetail()
     },
     lock(phase) {
       globe.rotation.y = phase

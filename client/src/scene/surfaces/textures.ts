@@ -1,4 +1,4 @@
-import { publicAssetUrl } from '../../assetUrl'
+import { bitmapMap, mapPath, PlanetTextures, release } from './assets'
 import * as THREE from 'three'
 
 // A small, deterministic backup makes each body useful offline even if its
@@ -71,37 +71,10 @@ interface Slot {
   uniform: THREE.IUniform<THREE.Texture>
 }
 
-function release(texture: THREE.Texture) {
-  texture.dispose()
-  if (typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap) texture.image.close()
-}
-
-async function load(name: string, width: number, signal: AbortSignal) {
-  const ext = ['rings', 'terrain', 'lunar', 'mola'].includes(name) ? 'png' : 'jpg'
-  const url = publicAssetUrl(`textures/${width > 2048 ? 'detail/' : ''}${name}.${ext}`)
-  const response = await fetch(url, { signal })
-  if (!response.ok) throw new Error(`Missing map ${url}`)
-  // Resize while decoding so overview planets do not all occupy full-size
-  // GPU textures. ImageBitmap orientation must be set at decode time.
-  const bitmap = await createImageBitmap(await response.blob(), {
-    imageOrientation: 'flipY',
-    premultiplyAlpha: 'none',
-    resizeWidth: width,
-    resizeQuality: 'high',
-  })
-  if (signal.aborted) {
-    bitmap.close()
-    return
-  }
-  const texture = new THREE.Texture(bitmap)
-  configure(texture, name)
-  texture.anisotropy = width >= 4096 ? 4 : width >= 2048 ? 2 : 1
-  texture.needsUpdate = true
-  return texture
-}
-
 /** Persistent small overview maps and one cancellable close-up set. */
 export class SurfaceMaps {
+  constructor(private assets: PlanetTextures) {}
+  private started = false
   private slots: Slot[] = []
   private base = new AbortController()
   private detail?: AbortController
@@ -112,11 +85,18 @@ export class SurfaceMaps {
     configure(placeholder, name)
     const slot: Slot = { name, base: placeholder, uniform: { value: placeholder } }
     this.slots.push(slot)
+    return slot.uniform
+  }
+
+  private start(slot: Slot) {
+    const { name, base: placeholder } = slot
     THREE.DefaultLoadingManager.itemStart(name)
-    load(name, 1024, this.base.signal)
+    this.assets
+      .overview(name, this.base.signal)
       .then((texture) => {
         if (!texture) return
         if (this.base.signal.aborted) return release(texture)
+        configure(texture, name)
         slot.base = texture
         if (slot.uniform.value === placeholder) slot.uniform.value = texture
         release(placeholder)
@@ -125,10 +105,13 @@ export class SurfaceMaps {
         /* Keep the procedural substitute. */
       })
       .finally(() => THREE.DefaultLoadingManager.itemEnd(name))
-    return slot.uniform
   }
 
   update(quality: string, focused: boolean) {
+    if (!this.started) {
+      this.started = true
+      for (const slot of this.slots) this.start(slot)
+    }
     const size =
       !focused || quality === 'Low'
         ? 1024
@@ -138,15 +121,22 @@ export class SurfaceMaps {
             ? 4096
             : 8192
     if (size === this.size) return
-    this.size = size
-    this.detail?.abort()
+    this.releaseDetail()
+    if (size > 1024) {
+      this.size = size
+      this.detail = new AbortController()
+      void this.refine(size, this.detail.signal)
+    }
+  }
+
+  releaseDetail() {
+    if (!this.detail) return
+    this.size = 1024
+    this.detail.abort()
+    this.detail = undefined
     for (const slot of this.slots) {
       if (slot.uniform.value !== slot.base) release(slot.uniform.value)
       slot.uniform.value = slot.base
-    }
-    if (size > 1024) {
-      this.detail = new AbortController()
-      void this.refine(size, this.detail.signal)
     }
   }
 
@@ -157,9 +147,11 @@ export class SurfaceMaps {
       let width = Math.min(size, limits[slot.name] ?? 2048)
       if (size === 4096 && ['night', 'terrain'].includes(slot.name)) width = 2048
       try {
-        const texture = await load(slot.name, width, signal)
+        const texture = await bitmapMap(mapPath(slot.name, width), width, signal)
         if (!texture) return
         if (signal.aborted) return release(texture)
+        configure(texture, slot.name)
+        texture.anisotropy = width >= 4096 ? 4 : 2
         slot.uniform.value = texture
       } catch {
         /* The overview image remains usable. */
