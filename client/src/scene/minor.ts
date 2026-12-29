@@ -1,4 +1,4 @@
-import { publicAssetUrl } from '../assetUrl'
+import { bitmapMap, PlanetTextures, release } from './surfaces/assets'
 import * as T from 'three'
 import type { AstroBody } from '../data/astronomy'
 import type { Surface } from './surfaces'
@@ -78,7 +78,7 @@ function globeShape(id: string, resolution: number) {
 
 /** Generated maps load only when needed. Evict old maps independently of the
  * shared catalogue so visiting every moon doesn't retain them all on the GPU. */
-export function createMinorSurface(body: AstroBody): Surface {
+export function createMinorSurface(body: AstroBody, assets: PlanetTextures): Surface {
   const group = new T.Group()
   group.name = body.name
   const material = new T.MeshStandardMaterial({ color: body.color, roughness: 0.98 })
@@ -92,52 +92,57 @@ export function createMinorSurface(body: AstroBody): Surface {
   if (tail) group.add(tail)
   const haze = body.id === 'titan'
   const irregular = ['phobos', 'deimos', 'halley'].includes(body.id)
-  let disposed = false,
-    requested = false,
-    lastActive = -Infinity
-  let map: T.Texture | undefined
-  function load() {
-    requested = true
-    new T.TextureLoader().load(
-      publicAssetUrl(`minor/${body.id}-map.png`),
-      (texture) => {
-        if (disposed || !requested) {
-          texture.dispose()
-          return
-        }
-        map = texture
-        map.colorSpace = T.SRGBColorSpace
-        map.wrapS = T.RepeatWrapping
-        material.map = map
-        material.color.set(0xffffff)
-        if (!haze) {
-          material.bumpMap = map
-        }
-        material.needsUpdate = true
-      },
-      undefined,
-      () => {
-        /* Retain the lit fallback material on a failed request. */
-      },
-    )
+  let request: AbortController | undefined
+  let lastActive = -Infinity
+  let requestedWidth = 0
+
+  async function load(width: number, signal: AbortSignal) {
+    try {
+      const map =
+        width === 1024
+          ? await assets.overview(body.id, signal)
+          : await bitmapMap(`minor/${body.id}-map.png`, width, signal)
+      if (!map) return
+      if (signal.aborted) return release(map)
+      if (material.map) release(material.map)
+      map.colorSpace = T.SRGBColorSpace
+      map.wrapS = T.RepeatWrapping
+      material.map = map
+      material.color.set(0xffffff)
+      if (!haze) material.bumpMap = map
+      material.needsUpdate = true
+    } catch {
+      if (!signal.aborted && width > 1024 && !material.map) await load(1024, signal)
+    }
   }
+
+  function clearMap() {
+    request?.abort()
+    request = undefined
+    requestedWidth = 0
+    if (!material.map) return
+    release(material.map)
+    material.map = material.bumpMap = null
+    material.color.set(body.color)
+    material.needsUpdate = true
+  }
+
   return {
     group,
+    releaseDetail: clearMap,
     update(days, seconds, effects, quality, focused) {
       globe.levels[1].distance = group.scale.x * (quality === 'Low' ? 12 : 35)
       material.bumpScale = group.scale.x * (irregular ? 0.012 : 0.003)
       if (focused) {
         lastActive = seconds
-        if (!requested) load()
-      }
-      if (map && seconds - lastActive > 12) {
-        material.map = material.bumpMap = null
-        material.color.set(body.color)
-        material.needsUpdate = true
-        map.dispose()
-        map = undefined
-        requested = false
-      }
+        const width = quality === 'Low' ? 1024 : 1280
+        if (requestedWidth !== width) {
+          request?.abort()
+          request = new AbortController()
+          requestedWidth = width
+          void load(width, request.signal)
+        }
+      } else if (request && seconds - lastActive > 12) clearMap()
       globe.rotation.y = 2 * Math.PI * (((days * 24) / Math.abs(body.rotation)) % 1)
       if (tail) {
         // The catalogue's physical heliocentric distance determines outgassing.
@@ -152,11 +157,10 @@ export function createMinorSurface(body: AstroBody): Surface {
       globe.rotation.y = phase
     },
     dispose() {
-      disposed = true
+      clearMap()
       group.removeFromParent()
       shapes.forEach((shape) => shape.dispose())
       material.dispose()
-      map?.dispose()
       tail?.geometry.dispose()
       tail?.material.dispose()
     },

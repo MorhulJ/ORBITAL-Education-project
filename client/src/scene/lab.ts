@@ -333,13 +333,14 @@ export class LabScene {
   private predictedAt = -Infinity
   private predictedTime = -1
 
-  private texture(name: string) {
-    let texture = this.textures.get(name)
+  private texture(name: string, economy: boolean) {
+    const path = `${economy ? 'economy' : 'textures'}/${name}.jpg`
+    let texture = this.textures.get(path)
     if (!texture) {
       // Sample encoded channels directly as scalar height/heat maps.
-      texture = new THREE.TextureLoader().load(publicAssetUrl(`textures/${name}.jpg`))
+      texture = new THREE.TextureLoader().load(publicAssetUrl(path))
       texture.wrapS = texture.wrapT = THREE.RepeatWrapping
-      this.textures.set(name, texture)
+      this.textures.set(path, texture)
     }
     return texture
   }
@@ -376,7 +377,10 @@ export class LabScene {
     for (const body of bodies) {
       let view = this.views.get(body)
       if (!view) {
-        const map = this.texture(body.kind === 'star' ? 'sun' : body.kind === 'gas' ? 'jupiter' : 'moon')
+        const map = this.texture(
+          body.kind === 'star' ? 'sun' : body.kind === 'gas' ? 'jupiter' : 'moon',
+          sim.settings.quality === 'Low',
+        )
         view = new LabBody(body, this.sphere, this.plane, map)
         this.views.set(body, view)
         this.group.add(view.group)
