@@ -1,7 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { STEP } from '../src/physics/index'
-import { DAY, Simulation, epoch, type SimulationChannel } from '../src/state/model'
+import { STEP } from '../src/shared/lib/physics/index'
+import {
+  DAY,
+  Simulation,
+  epoch,
+  type SimulationChannel,
+} from '../src/entities/simulation/model/simulation'
 
 const ALL_CHANNELS: SimulationChannel[] = [
   'shell',

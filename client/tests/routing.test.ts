@@ -9,7 +9,7 @@ import {
   modeForPath,
   normalizeBasename,
   pathForMode,
-} from '../src/app/routes'
+} from '../src/app/router/routes'
 
 const BASE = '/ORBITAL-Education-project/'
 

@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
-import { Simulation } from '../src/state/model'
-import { suggestBody, type Body } from '../src/physics'
+import { Simulation } from '../src/entities/simulation/model/simulation'
+import { suggestBody, type Body } from '../src/shared/lib/physics'
 import {
   placementDistance,
   contentRect,
@@ -11,14 +11,14 @@ import {
   MAX_SPAN,
   MIN_SPAN,
   overviewAxis,
-} from '../src/controls/framing'
+} from '../src/widgets/viewport/lib/controls/framing'
 import {
   PlacementView,
   minimumPlacementSpan,
   planePoint,
   wheelSpan,
   velocityScale,
-} from '../src/controls/placement'
+} from '../src/widgets/viewport/lib/controls/placement'
 
 test('wheel zoom limits a single large event and reverses cleanly', () => {
   for (const [delta, mode] of [

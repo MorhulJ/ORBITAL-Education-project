@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { measure, Sandbox, STEP, type Vec3 } from '../src/physics'
+import { measure, Sandbox, STEP, type Vec3 } from '../src/shared/lib/physics'
 
 import { reference } from './reference/rk4'
 

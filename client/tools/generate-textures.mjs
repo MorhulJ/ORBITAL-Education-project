@@ -1,6 +1,6 @@
 // Offline conversion only. See ../MATERIALS.md for the external tool versions.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, rmdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
@@ -78,10 +78,6 @@ try {
       .toFile(join(root, 'textures/high', name + '.jpg'))
   }
 } finally {
-  try {
-    unlinkSync(png)
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error
-  }
+  rmSync(png, { force: true })
   rmdirSync(work)
 }

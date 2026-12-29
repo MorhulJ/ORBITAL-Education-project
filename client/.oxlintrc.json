@@ -1,0 +1,52 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "unicorn", "oxc"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "no-unused-vars": "error",
+    "no-unreachable": "error",
+    "no-duplicate-imports": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/jsx-key": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-non-null-asserted-optional-chain": "error",
+    "no-else-return": "error",
+    "no-useless-return": "error",
+    "react/react-in-jsx-scope": "off",
+    "no-debugger": "error",
+    "no-eval": "error",
+    "no-async-promise-executor": "error",
+    "no-return-assign": "error",
+    "no-fallthrough": "error",
+    "no-constant-binary-expression": "error",
+    "no-self-compare": "error",
+    "no-template-curly-in-string": "error",
+    "react/no-danger": "error",
+    "typescript/no-unsafe-declaration-merging": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.ts", "src/**/*.tsx"],
+      "rules": {
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error"
+      }
+    },
+    {
+      "files": ["tests/physics.test.ts"],
+      "rules": {
+        "unicorn/no-useless-spread": "off"
+      }
+    }
+  ]
+}

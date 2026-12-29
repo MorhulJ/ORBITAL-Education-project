@@ -1,4 +1,4 @@
-import type { Body } from '../../src/physics/model'
+import type { Body } from '../../src/shared/lib/physics/model'
 
 // Independent comparison in kilometres and seconds. This sums directed
 // forces over all neighbours with a separate gravitational constant. It

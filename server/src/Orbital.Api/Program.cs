@@ -1,3 +1,4 @@
+using Orbital.Api;
 using Orbital.Classrooms;
 using Orbital.Guide;
 using Orbital.Identity;
@@ -24,9 +25,10 @@ if (app.Environment.IsDevelopment())
 
 // Liveness only. No database or external provider is needed to start the host.
 app.MapGet("/api/health", () => new HealthResponse("ok")).WithName("GetHealth");
-app.Run();
-
-public sealed record HealthResponse(string Status);
+await app.RunAsync().ConfigureAwait(false);
 
 // Entry point for WebApplicationFactory.
-public partial class Program { }
+public partial class Program
+{
+    protected Program() { }
+}

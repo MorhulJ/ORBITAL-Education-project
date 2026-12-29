@@ -13,6 +13,14 @@
 - Use strict TS, existing Prettier conventions, nullable C#, meaningful names and small focused changes. No unrelated edits or speculative abstractions. Keep [API](docs/API.md) and ADRs 0007–0008 authoritative for trust boundaries.
 - Keep keys, raw chat, student data and provider payloads out of source, frontend bundles, logs and screenshots. Validate input, authorization, ownership and mutations on the server. Never trust client scores or model output. No real providers without explicit privacy and eligibility review.
 
+## Client boundaries and quality policy
+
+Read [0009](docs/adr/0009-feature-sliced-client.md), [0010](docs/adr/0010-typescript-native-api.md) and [0011](docs/adr/0011-quality-gates.md). These records document authorized S0-12 work pending human ADR review.
+
+- Start with the owning page. App composes providers, router and persistent shell. Pages may import widgets, widgets may import entities, and all may import shared libraries. No same-layer sibling slices. Use relative imports inside the slice and `@/` public entry points across layers. Keep the same alias in Vite and tsconfig. No speculative layers.
+- State lives in entities/simulation. Keep its React selector adapter separate. Do not import a page or app runtime from a widget. Keep renderer and camera dependencies limited to Three.js, their own library, the model, science and asset URL helper. The two shared science libraries each import only themselves. Update resolver fixtures before accepting a new entry point.
+- Do not restore the old compiler API or silence new findings. Fix causes first. Explain any rule-specific exception, scope and removal condition in the [quality report](docs/S0-12.md) and source. Keep test expectations intact. Never format vendored assets. Treat diagnostic reports and browser traces as local or CI artifacts.
+
 ## Verify before completion
 
 Use TDD for new business behavior and reproducible defects. RED — demonstrate a requirement-based failure for the expected reason. GREEN — minimally satisfy it. REFACTOR — preserve the result. VERIFY — run focused checks, relevant suites and production builds. For moves, documentation and infrastructure, validate paths, configuration, builds and regressions. Never delete or weaken tests to obtain green results. Preserve the original 50 tests. Explain and obtain approval before changing any of them. Add new tests in separately discovered files.
@@ -21,21 +29,32 @@ From `client/` with Node 24
 
 ```sh
 npm ci
+npm run format:check
+npm run lint
+npm run typecheck
 npm test
 npm run test:architecture
-npm run build
-npm run dev
+npm run build:bundle
 ```
 
-Run the long-lived dev command separately when needed. Use `npm run preview` for the build. `npm run format` rewrites files including tests. Use targeted formatting when the full script would touch unrelated work. PowerShell can use `npm.cmd`.
+Use `npm run build` for a standalone typechecked build. Run `npm run dev` separately when needed. Use `npm run preview` for the build. `npm run format` rewrites files including tests. Use targeted formatting when the full script would touch unrelated work. PowerShell can use `npm.cmd`.
 
-From `server/` with the .NET 10 SDK
+From `server/` in PowerShell 7 with the .NET 10 SDK, Node 24, Docker Compose and the local JetBrains tool runtime. Run in order and stop on any nonzero command. The verified Windows environment also has .NET 11 for the inspection host.
 
-```sh
+```powershell
+dotnet tool restore
 dotnet restore Orbital.sln
-dotnet build Orbital.sln -c Release --no-restore
-dotnet test Orbital.sln -c Release --no-build
+dotnet build Orbital.sln -c Release --no-restore --no-incremental -p:OrbitalReports=true
+node quality/coverage.mjs
+node --test quality/gates.test.mjs
+$env:ORBITAL_TEST_POSTGRES = '1'
+dotnet test Orbital.sln -c Release --no-build --logger "trx;LogFileName=quality.trx"
+./quality/check-postgres.ps1
+dotnet jb inspectcode Orbital.sln --no-build --properties:Configuration=Release --format=Sarif --output=.test-output/inspect.sarif --severity=SUGGESTION --verbosity=WARN '--exclude=**/bin/**;**/obj/**;**/*.g.cs;**/*.generated.cs;**/Generated/**'
+node quality/inspect.mjs .test-output/inspect.sarif
 ```
+
+A smoke run without the database flag skips a test. It cannot satisfy the database gate. Run `actionlint` 1.7.12 at the root. Keep generated files under ignored output paths. Use the [report](docs/S0-12.md) for browser checks and diagnostic policy.
 
 Follow [PROMPTS](docs/PROMPTS.md) for browser and independent review checks. A review-only task leaves the worktree untouched. Report failures, limitations and skipped checks. Never claim untested behavior.
 

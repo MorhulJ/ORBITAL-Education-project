@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Mesh, Vector3 } from 'three'
-import { earthNorthPole } from '../src/data/orbits.ts'
-import { SolarScene } from '../src/scene/solar.ts'
-import { DAY, epoch, Simulation } from '../src/state/model.ts'
+import { earthNorthPole } from '../src/shared/lib/astronomy/orbits.ts'
+import { SolarScene } from '../src/widgets/viewport/lib/scene/solar.ts'
+import { DAY, epoch, Simulation } from '../src/entities/simulation/model/simulation.ts'
 
 // USNO event times (UT, to the minute). See ASTRONOMY.md for the error budget.
 const seasons = [

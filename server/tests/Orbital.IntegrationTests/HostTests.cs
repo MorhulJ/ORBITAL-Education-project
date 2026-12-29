@@ -27,13 +27,13 @@ public sealed class HostTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task DevelopmentDocumentIncludesHealthButProductionHidesIt()
     {
-        using var development = factory.WithWebHostBuilder(b => b.UseEnvironment(Environments.Development));
-        using var production = factory.WithWebHostBuilder(b => b.UseEnvironment(Environments.Production));
+        await using var development = factory.WithWebHostBuilder(b => b.UseEnvironment(Environments.Development));
+        await using var production = factory.WithWebHostBuilder(b => b.UseEnvironment(Environments.Production));
         using var devClient = development.CreateClient();
         using var prodClient = production.CreateClient();
         const string path = "/openapi/v1.json";
         Assert.Contains("/api/health", await devClient.GetStringAsync(path));
-        var missing = await prodClient.GetAsync(path);
+        using var missing = await prodClient.GetAsync(path);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
         Assert.Equal("application/problem+json", missing.Content.Headers.ContentType?.MediaType);
     }

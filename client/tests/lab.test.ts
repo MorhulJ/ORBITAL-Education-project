@@ -8,8 +8,8 @@ import {
   suggestVelocity,
   measure,
   type Kind,
-} from '../src/physics'
-import { GRAVITY, SOFTENING } from '../src/physics/model'
+} from '../src/shared/lib/physics'
+import { GRAVITY, SOFTENING } from '../src/shared/lib/physics/model'
 
 test('draft predictions agree with creating and editing without committing previews', () => {
   const s = new Sandbox()

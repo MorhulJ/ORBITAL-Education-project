@@ -62,8 +62,8 @@ Score language and usefulness separately, each from 0 to 2. A 2 is natural, corr
 | units | [Sandbox units](../../SANDBOX.md) |
 | gravity | [Newtonian gravity](https://openstax.org/books/university-physics-volume-1/pages/13-1-newtons-law-of-universal-gravitation), [orbital free fall](https://openstax.org/books/university-physics-volume-1/pages/13-4-satellite-orbits-and-energy), [Moon](https://science.nasa.gov/moon/facts/) |
 | kepler | [NASA Kepler laws](https://science.nasa.gov/solar-system/orbits-and-keplers-laws/) |
-| escape | [Energy and escape speed](https://openstax.org/books/university-physics-volume-1/pages/13-3-gravitational-potential-energy-and-total-energy), [two-body convention](../../client/src/physics/analysis.ts) |
+| escape | [Energy and escape speed](https://openstax.org/books/university-physics-volume-1/pages/13-3-gravitational-potential-energy-and-total-energy), [two-body convention](../../client/src/shared/lib/physics/analysis.ts) |
 | merge | [Solver and collision limits](../../PRECISION.md), [Sandbox](../../SANDBOX.md) |
 | chaos | [Numerical evidence](../../client/tests/chaos.test.ts) |
-| actions | [Guide proposals](../API.md#guide-proposals), [shots](../../client/src/controls/framing.ts), [rates](../../client/src/state/model.ts), [scenarios](../../client/src/physics/scenarios.ts) |
+| actions | [Guide proposals](../API.md#guide-proposals), [shots](../../client/src/widgets/viewport/lib/controls/framing.ts), [rates](../../client/src/entities/simulation/model/simulation.ts), [scenarios](../../client/src/shared/lib/physics/scenarios.ts) |
 | policy | [Guide boundary](../adr/0007-ai-guide-boundaries.md), [TZ §§7, 13](../TZ.md) |
