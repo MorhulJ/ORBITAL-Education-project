@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -12,7 +11,8 @@ namespace Orbital.IntegrationTests;
 
 public sealed class PostgresTests(ITestOutputHelper output)
 {
-    private sealed class LocalPostgresFactAttribute : FactAttribute
+    [AttributeUsage(AttributeTargets.Method)]
+    internal sealed class LocalPostgresFactAttribute : FactAttribute
     {
         public LocalPostgresFactAttribute()
         {
@@ -36,7 +36,8 @@ public sealed class PostgresTests(ITestOutputHelper output)
     [Fact]
     public void EachContextUsesItsOwnConfigurationAndScope()
     {
-        using var host = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var root = new WebApplicationFactory<Program>();
+        using var host = root.WithWebHostBuilder(builder =>
         {
             foreach (var module in Modules)
                 builder.UseSetting($"ConnectionStrings:{module}", $"Host=127.0.0.1;Database=probe_{module}");
@@ -74,7 +75,10 @@ public sealed class PostgresTests(ITestOutputHelper output)
         foreach (var module in Modules)
         {
             var schema = module.ToLowerInvariant();
+            // CA2000 misses per-iteration async disposal here, even with an explicit finally.
+#pragma warning disable CA2000
             await using var owner = new NpgsqlConnection(Connection(cluster.Port, "orbital_probe", Owner(module)));
+#pragma warning restore CA2000
             await owner.OpenAsync();
             // Synthetic fixtures only. Use identical names so a wrong schema cannot pass unnoticed.
             await Execute(owner, $"""
@@ -92,7 +96,8 @@ public sealed class PostgresTests(ITestOutputHelper output)
 
     private async Task VerifyDatabase(int port, string database)
     {
-        await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        await using var root = new WebApplicationFactory<Program>();
+        await using var factory = root.WithWebHostBuilder(builder =>
         {
             foreach (var module in Modules)
                 builder.UseSetting($"ConnectionStrings:{module}", Connection(port, database, App(module)));
@@ -116,7 +121,10 @@ public sealed class PostgresTests(ITestOutputHelper output)
             Assert.True(runtime.ConnectionString == Connection(port, database, App(module)),
                 $"Unexpected connection configuration for {module}");
             await db.Database.OpenConnectionAsync();
+            // CA2000 misses per-iteration async disposal here, even with an explicit finally.
+#pragma warning disable CA2000
             await using var owner = new NpgsqlConnection(Connection(port, database, Owner(module)));
+#pragma warning restore CA2000
             await owner.OpenAsync();
             await CheckRole(runtime, database, schema, App(module));
             await CheckRole(owner, database, schema, Owner(module));
@@ -146,6 +154,8 @@ public sealed class PostgresTests(ITestOutputHelper output)
     {
         Assert.Equal($"{database}/{schema}/{role}", await Scalar(connection,
             "SELECT current_database() || '/' || current_schema() || '/' || current_user"));
+        // The scalar is a boxed PostgreSQL boolean. This exact assertion rejects null and wrong types.
+#pragma warning disable S2701
         Assert.Equal(false, await Scalar(connection, """
             SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls
                 OR has_database_privilege(current_database(), 'CREATE, TEMP')
@@ -153,6 +163,7 @@ public sealed class PostgresTests(ITestOutputHelper output)
                 OR EXISTS (SELECT FROM pg_auth_members WHERE member = r.oid)
             FROM pg_roles r WHERE rolname = current_user
             """));
+#pragma warning restore S2701
         foreach (var foreign in Modules.Select(m => m.ToLowerInvariant()).Where(m => m != schema))
         {
             var access = await Scalar(connection, $"SELECT has_schema_privilege('{foreign}', 'CREATE, USAGE')");
@@ -167,9 +178,13 @@ public sealed class PostgresTests(ITestOutputHelper output)
     private static async Task Denied(NpgsqlConnection connection, string sql)
     {
         var error = await Record.ExceptionAsync(() => Execute(connection, sql));
+        // xUnit v2 Record.ExceptionAsync returns null on success, despite the external annotation.
+        // Keep the diagnostic safe precisely when the database wrongly permits access.
+        // ReSharper disable ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         Assert.True(error is PostgresException { SqlState: PostgresErrorCodes.InsufficientPrivilege },
             $"Expected 42501 for {connection.UserName} in {connection.Database} running {sql}. " +
             $"Got {(error as PostgresException)?.SqlState ?? error?.GetType().Name ?? "success"}.");
+        // ReSharper restore ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
     }
 
     private static async Task<object?> Scalar(NpgsqlConnection connection, string sql)

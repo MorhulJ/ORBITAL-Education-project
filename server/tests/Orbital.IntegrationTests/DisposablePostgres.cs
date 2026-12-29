@@ -37,7 +37,7 @@ internal sealed class DisposablePostgres : IAsyncDisposable
         var address = await Compose("port", "db", "5432");
         if (!address.StartsWith("127.0.0.1:", StringComparison.Ordinal))
             throw new InvalidOperationException("Expected a loopback-only port.");
-        Port = int.Parse(address.Split(':')[1]);
+        Port = int.Parse(address.Split(':')[1], System.Globalization.CultureInfo.InvariantCulture);
     }
 
     public async Task Restore(IEnumerable<string> roles)
@@ -84,10 +84,10 @@ internal sealed class DisposablePostgres : IAsyncDisposable
         process.StandardInput.Close();
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(4));
         try { await process.WaitForExitAsync(timeout.Token); }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException exception)
         {
             process.Kill(entireProcessTree: true);
-            throw new TimeoutException($"Docker timed out for {project}.");
+            throw new TimeoutException($"Docker timed out for {project}.", exception);
         }
         if (process.ExitCode != 0)
         {

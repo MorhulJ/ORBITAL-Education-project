@@ -2,7 +2,15 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>10.0</AnalysisLevel>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(OrbitalReports)' == 'true'">
+    <ErrorLog>$(MSBuildThisFileDirectory).test-output/$(MSBuildProjectName).sarif,version=2.1</ErrorLog>
+  </PropertyGroup>
+  <Target Name="CreateReportDirectory" BeforeTargets="CoreCompile" Condition="'$(OrbitalReports)' == 'true'">
+    <MakeDir Directories="$(MSBuildThisFileDirectory).test-output" />
+  </Target>
 </Project>
