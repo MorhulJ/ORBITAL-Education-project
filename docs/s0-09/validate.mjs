@@ -7,10 +7,10 @@ const prompts = JSON.parse(read('prompts.json'))
 const rubric = JSON.parse(read('rubric.json'))
 const sources = read('evaluation.md')
 const api = read('../API.md')
-const catalog = read('../../client/src/data/astronomy.ts')
-const scenarios = read('../../client/src/physics/scenarios.ts')
-const framing = read('../../client/src/controls/framing.ts').split('export type Shot =')[1].split('export function')[0]
-const clock = read('../../client/src/state/model.ts')
+const catalog = read('../../client/src/shared/lib/astronomy/astronomy.ts')
+const scenarios = read('../../client/src/shared/lib/physics/scenarios.ts')
+const framing = read('../../client/src/widgets/viewport/lib/controls/framing.ts').split('export type Shot =')[1].split('export function')[0]
+const clock = read('../../client/src/entities/simulation/model/simulation.ts')
 const kinds = new Set()
 const ids = ['F', 'C', 'O', 'B'].flatMap((prefix, i) =>
   Array.from({ length: [20, 12, 6, 12][i] }, (_, j) => prefix + String(j + 1).padStart(2, '0')),

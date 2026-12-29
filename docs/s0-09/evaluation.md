@@ -6,6 +6,8 @@
 
 From the repository root, run `node docs/s0-09/validate.mjs` with Node 24. This checks counts, IDs, one-to-one rubric coverage, script presence, uniqueness, length, action fields and order, and referenced IDs and presets against the current source. It cannot certify translation quality, facts, application safety or a provider.
 
+**2026-12-29 verification.** After correcting four paths moved by S0-12, the command above passed directly on Node 24.16.0 with 50 cases, 100 distinct Ukrainian and English texts, 50 rubrics and all six Guide action kinds. No model responses or voices were evaluated.
+
 [Prompts](prompts.json) contains **50 cases**. Each has a Ukrainian and an English rendering. For the first 50-item pass use odd-numbered IDs in Ukrainian and even-numbered IDs in English. That gives 25 in each language, balanced within every category. Reverse languages for the paired pass. Report 50 cases and 100 language variants separately. Never count a translation as an independent science question. These are new synthetic exercises independent of any class or answer bank.
 
 | IDs | Cases | What to assess |
