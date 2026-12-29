@@ -1,9 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
-import { contentRect, cameraDistance, resolveCamera, BASE_FOV, shotAxis } from '../src/controls/framing'
-import { Simulation, DAY, epoch } from '../src/state/model'
-import { AdaptiveResolution } from '../src/scene/resolution'
+import {
+  contentRect,
+  cameraDistance,
+  resolveCamera,
+  BASE_FOV,
+  shotAxis,
+} from '../src/widgets/viewport/lib/controls/framing'
+import { Simulation, DAY, epoch } from '../src/entities/simulation/model/simulation'
+import { AdaptiveResolution } from '../src/widgets/viewport/lib/scene/resolution'
 const earth = {
   id: 'earth',
   name: 'Earth',

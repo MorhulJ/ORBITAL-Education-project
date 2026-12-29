@@ -1,7 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { STEP } from '../src/physics/index'
-import { Simulation, epoch, exploreRates, sandboxRates, speedName } from '../src/state/model'
+import { STEP } from '../src/shared/lib/physics/index'
+import {
+  Simulation,
+  epoch,
+  exploreRates,
+  sandboxRates,
+  speedName,
+} from '../src/entities/simulation/model/simulation'
 
 test('Fractional frames hit the first physics tick exactly and invalid deltas are ignored', () => {
   const sim = new Simulation()

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bodies } from '../src/data/astronomy'
-import { kindNames, scenarios } from '../src/physics'
+import { bodies } from '../src/shared/lib/astronomy/astronomy'
+import { kindNames, scenarios } from '../src/shared/lib/physics'
 import {
   LOCALE_STORAGE_KEY,
   bodyDescription,
@@ -19,7 +19,7 @@ import {
   saveLocale,
   scenarioText,
   translateError,
-} from '../src/i18n'
+} from '../src/shared/i18n'
 
 function collectLeaves(obj: unknown, prefix = ''): Map<string, unknown> {
   const map = new Map<string, unknown>()

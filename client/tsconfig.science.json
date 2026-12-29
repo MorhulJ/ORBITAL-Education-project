@@ -5,5 +5,5 @@
     "types": [],
     "jsx": "preserve"
   },
-  "include": ["src/physics/**/*.ts", "src/data/astronomy.ts", "src/data/orbits.ts"]
+  "include": ["src/shared/lib/physics/**/*.ts", "src/shared/lib/astronomy/**/*.ts"]
 }

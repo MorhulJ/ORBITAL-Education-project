@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { bodies } from '../src/data/astronomy.ts'
-import { createSurface } from '../src/scene/surfaces.ts'
-import { mapPath, PlanetTextures } from '../src/scene/surfaces/assets.ts'
-import { SurfaceMaps } from '../src/scene/surfaces/textures.ts'
+import { bodies } from '../src/shared/lib/astronomy/astronomy.ts'
+import { createSurface } from '../src/widgets/viewport/lib/scene/surfaces.ts'
+import { mapPath, PlanetTextures } from '../src/widgets/viewport/lib/scene/surfaces/assets.ts'
+import { SurfaceMaps } from '../src/widgets/viewport/lib/scene/surfaces/textures.ts'
 
 const size = (file: string) => statSync('public/' + file).size
 

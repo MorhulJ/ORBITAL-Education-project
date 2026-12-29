@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Sandbox, measure, STEP, type Body } from '../src/physics/index'
-import { accelerations, Integrator } from '../src/physics/integrator'
+import { Sandbox, measure, STEP, type Body } from '../src/shared/lib/physics/index'
+import { accelerations, Integrator } from '../src/shared/lib/physics/integrator'
 
 import { reference } from './reference/rk4'
 

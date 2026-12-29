@@ -8,10 +8,10 @@ import {
   fitSpan,
   gridInterval,
   placementDistance,
-} from '../src/controls/framing'
-import { Sandbox, measure, suggestBody, type Body, type Vec3 } from '../src/physics'
-import { outerPlacement, balancedLaunch, companionPeriod } from '../src/physics/launch'
-import { Simulation } from '../src/state/model'
+} from '../src/widgets/viewport/lib/controls/framing'
+import { Sandbox, measure, suggestBody, type Body, type Vec3 } from '../src/shared/lib/physics'
+import { outerPlacement, balancedLaunch, companionPeriod } from '../src/shared/lib/physics/launch'
+import { Simulation } from '../src/entities/simulation/model/simulation'
 
 function giant(s: Sandbox): Body {
   const draft: Body = { ...suggestBody(s), kind: 'gas', mass: 95, radius: 11 }

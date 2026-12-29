@@ -1,10 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Spherical, Vector3 } from 'three'
-import { CameraRig } from '../src/controls/camera'
-import { BASE_FOV, contentRect, fitSpan, overviewAxis, placementDistance } from '../src/controls/framing'
-import type { Target } from '../src/scene/solar'
-import { Simulation } from '../src/state/model'
+import { CameraRig } from '../src/widgets/viewport/lib/controls/camera'
+import {
+  BASE_FOV,
+  contentRect,
+  fitSpan,
+  overviewAxis,
+  placementDistance,
+} from '../src/widgets/viewport/lib/controls/framing'
+import type { Target } from '../src/widgets/viewport/lib/scene/solar'
+import { Simulation } from '../src/entities/simulation/model/simulation'
 
 type Listener = (event: unknown) => void
 

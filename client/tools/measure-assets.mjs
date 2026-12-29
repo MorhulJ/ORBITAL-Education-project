@@ -42,6 +42,8 @@ try {
     await page.addInitScript((fallback) => {
       const gl = WebGL2RenderingContext.prototype
       if (fallback) {
+        // Retain the original method for multiple WebGL contexts. The call below explicitly binds this.
+        // oxlint-disable-next-line typescript/unbound-method
         const get = gl.getExtension
         gl.getExtension = function (name) {
           return /compressed_texture|texture_compression/i.test(name) ? null : get.call(this, name)

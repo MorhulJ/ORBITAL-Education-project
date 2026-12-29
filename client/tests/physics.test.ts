@@ -1,6 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Sandbox, STEP, limits, scenarios, suggestBody, type Body } from '../src/physics/index'
+import {
+  Sandbox,
+  STEP,
+  limits,
+  scenarios,
+  suggestBody,
+  type Body,
+} from '../src/shared/lib/physics/index'
 
 function distance(a: Body, b: Body) {
   return Math.hypot(...a.position.map((p, i) => p - b.position[i]))

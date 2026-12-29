@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
-import { bodies, AU_KM } from '../src/data/astronomy.ts'
-import { createDateOrbit, orbitPosition } from '../src/data/orbits.ts'
+import { bodies, AU_KM } from '../src/shared/lib/astronomy/astronomy.ts'
+import { createDateOrbit, orbitPosition } from '../src/shared/lib/astronomy/orbits.ts'
 
 const orbiters = bodies.filter((b) => b.id !== 'sun')
 

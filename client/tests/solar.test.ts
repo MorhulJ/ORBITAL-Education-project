@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import * as T from 'three'
-import { bodies, AU_KM } from '../src/data/astronomy.ts'
-import { SolarScene } from '../src/scene/solar.ts'
-import { Simulation } from '../src/state/model.ts'
+import { bodies, AU_KM } from '../src/shared/lib/astronomy/astronomy.ts'
+import { SolarScene } from '../src/widgets/viewport/lib/scene/solar.ts'
+import { Simulation } from '../src/entities/simulation/model/simulation.ts'
 
 // Exercise the real scene hierarchy without a WebGL context. The fallback
 // texture path means the test needs neither an HTTP server nor a DOM.
