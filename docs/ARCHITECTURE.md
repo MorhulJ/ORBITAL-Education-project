@@ -54,15 +54,12 @@ Use direct contract queries for immediate decisions. Coordinate joins, teacher d
 
 ## Client and simulation
 
-Current paths are under [client/src](../client/src). App owns one Simulation and mounts World, which runs the frame loop, camera, scene and picking. Simulation advances independent Explore and Sandbox clocks. Sandbox owns the mutable physical state. Existing controls and scene share types, and the React root still receives periodic HUD refresh requests. Keep the current behavior until the corresponding PLAN tasks.
+The [client](../client/src) now follows page-first Feature-Sliced Design. See [0009](adr/0009-feature-sliced-client.md) for public APIs and [0010](adr/0010-typescript-native-api.md) for native module resolution. Both document S0-12 implementation pending human ADR acceptance.
 
-**Target dependency direction**
-
-- app composes routes, pages, runtime and a single persistent scene. Pages compose feature entry points. Features own UI workflows and call typed API and simulation interfaces. Shared utilities, dictionaries and transport never import features.
-- Simulation owns clocks, commands, authoritative bodies and observations. Rendering and camera consume simulation views and neutral target geometry. Three.js never decides grades. UI submits commands and reads results without implementing equations.
-- Pure physics and astronomical computation remain free of React, DOM and Three.js. Client architecture tests use TypeScript resolution, import graph checks and a separate no-DOM science compile. The offline artwork generator is a Node tool. Existing UI deep imports and camera/scene type sharing still need incremental cleanup.
-- Move writers behind commands before switching each UI reader to useSyncExternalStore. Publish cached immutable channel snapshots only on meaningful changes. Selection and faults are immediate. Time and numeric HUD values are sampled. Keep transient input strings local. Keep frame-rate vectors outside React, assess tasks at committed simulation ticks, and unsubscribe on unmount.
-- Keep one route-independent renderer. Translate labels, accessibility text, errors and catalog content through typed uk/en dictionaries with Intl. Preserve existing browser saves under `orbital.systems.v1` and snapshot v1 exchange. Origin changes require explicit export/import.
+- App owns the React root, composition, URL synchronization, provider and persistent shell. The Explore and Sandbox routes render UI over one World. The viewport widget owns rendering, camera control, the runtime context contract and scene host. The catalogue widget is independent.
+- An entity owns one Simulation and its typed UI commands. React observes cached channel snapshots through the entity's separate React entry. The provider publishes the existing World handle on readiness. Frame-rate vectors stay outside React. Selection, camera tools and the editor use existing accessors and commands. There is no second simulation clock.
+- Cross-layer imports use explicit `@/` public entry points. Independent slices cannot import each other on the same layer. Shared holds pure physics, astronomy, UI primitives, localized dictionaries and asset paths. Each scientific library is self-contained and compiles without DOM. Camera and renderer code cannot import React or learning features. The offline artwork generator lives in client/tools.
+- Preserve Intl formatting, language preference, the `orbital.systems.v1` local store and snapshot v1. An origin change still requires explicit export and import.
 
 ### Scientific boundaries
 
@@ -76,7 +73,7 @@ Keep [SANDBOX](../SANDBOX.md), [PRECISION](../PRECISION.md), [ASTRONOMY](../ASTR
 | measure | Energy and momenta in SI, center in Mm. Future readings carry tick, body IDs, frame, units, uncertainty and formula version. Validate finite inputs and use tolerance, not formatted strings. |
 | Explore | UTC days since 2026-01-01, catalog km, kg, AU and hours as specified in astronomy.ts. Map ecliptic (X,Y,Z) to (X,Z,−Y). Dated eight-planet model 1800–2050, illustrative satellite phases. No measurement from compressed layout or pixel positions. |
 
-The [dated Earth pole](../ASTRONOMY.md#earth-seasons-in-by-date-mode) is computed in client/src/data/orbits.ts. The scene consumes its unit vector. Signed solstice and equinox tests cover both display scales. The post-interaction resize defect remains tracked in PLAN. Before grading require formula fixtures across client/server, including mass-ratio assumptions, near-zero tolerances and sampling error.
+The [dated Earth pole](../ASTRONOMY.md#earth-seasons-in-by-date-mode) is computed in client/src/shared/lib/astronomy/orbits.ts. The scene consumes its unit vector. Signed solstice and equinox tests cover both display scales. S0-02 added post-interaction resize regression coverage. Before grading require formula fixtures across client/server, including mass-ratio assumptions, near-zero tolerances and sampling error.
 
 ## Guide and privacy · target
 
@@ -86,8 +83,8 @@ Never transmit keys, identifying text, credentials, answer keys, private work, u
 
 ## Verification and release
 
-Node tests cover orbital math, RK4 comparisons, collisions, snapshots, previews, clocks and framing. Preserve the original test files. Use the commands in [AGENTS](../AGENTS.md) and [browser checks](PROMPTS.md#browser-acceptance). Add unit tests with the first domain behavior. Real database, security, offline, browser and load gates follow PLAN.
+Node tests cover orbital math, RK4 comparisons, collisions, snapshots, previews, clocks and framing. Preserve the original test files. Use the commands in [AGENTS](../AGENTS.md) and [browser checks](PROMPTS.md#browser-acceptance). Add unit tests with the first domain behavior. CI requires the disposable database role and restore test. The [quality policy](adr/0011-quality-gates.md) and [verification report](S0-12.md) describe the additional checks. Production security, offline and load coverage remain subject to PLAN.
 
-CI checks both stacks on PRs and non-main branch pushes. On main the Pages workflow calls that same CI workflow, packages client/dist and waits for both jobs before deploying. Only the deploy job has Pages write and OIDC. Keep the Pages base /ORBITAL-Education-project/. Manual deployment is restricted to main. No backend secrets or server artifacts go into the frontend bundle.
+CI checks both stacks on PRs and non-main branch pushes. On main the Pages workflow calls that same CI workflow, packages client/dist and waits for client, server and workflow validation before deploying. Only the deploy job has Pages write and OIDC. Keep the Pages base /ORBITAL-Education-project/. Manual deployment is restricted to main. No backend secrets or server artifacts go into the frontend bundle.
 
 Target school deployment uses Compose, an HTTPS origin with SPA fallback excluding API and asset paths, private API, PostgreSQL, audio storage and separate TTS. Build the school frontend for its host base. Verify backup restoration for database and files and rehearse a local copy. This deployment is future work.

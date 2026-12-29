@@ -15,6 +15,7 @@
 | S0-03 | Channel-based `Simulation` subscriptions, cached immutable snapshots, and `useSyncExternalStore` hooks implemented on Denis from `8312e18`. | Client review pending. Physics remains React-free; paused clock and unchanged UI produce 0 rerenders. |
 | S0-04 | Screen split (`ExploreScreen`, `SandboxScreen`), persistent `SceneHost`, `OrbitalRuntimeProvider`, `react-router` (`^8.5.5`) pathname routing (`/explore`, `/sandbox`), and GitHub Pages `404.html` SPA fallback implemented on Denis from `0b62af3`. | Client review pending. Single canvas and frame loop verified across navigation, back/forward, Pages subpath reloads, and saved-system restore. |
 | S0-05 | Typed `en`/`uk` dictionaries, `Intl.PluralRules` / UTC date formatting, browser detection, persistent preference (`orbital.locale`), and live 3D marker translation implemented on Denis from `3f7dd2c`. | Client and language review pending. Key coverage tests, desktop/mobile layout checks (0 overflow), and live switching verified. |
+| S0-12 | Stage 0.5.1 [Architecture Modernization & Quality Gates](docs/S0-12.md) implemented locally on Yaroslav at base `2ff6dc1`. | PASS WITH REMARKS. Review proposed ADRs 0009–0011, analyzer exceptions and first hosted run before integration. |
 | S0-07 | [Economy textures and cold-cache audit](docs/s0-07/README.md) implemented locally on Yaroslav from `6692558`. | Local limits met. Client review and S0-08 physical device checks pending. |
 | S0-09 | [Public provider review and synthetic evaluation kit](docs/s0-09/README.md) prepared on Yaroslav from `6692558`. | Open. Responsible adult, school and project owner decisions pending. No provider or voice tested or selected. |
 | S0-10 | Local PostgreSQL isolation and restore verified on Yaroslav from `6692558`. | Server review and [human approvals](server/postgres/README.md#human-decisions-before-real-data) pending. |
@@ -22,6 +23,8 @@
 **Work in progress.** Local Phase B handoff on Yaroslav, base `145b86b`. No other developer assignment recorded here. Add one row per active ID, owner and branch. Preserve concurrent entries. No automatic staging, commits, push, merge or deployment.
 
 ## Current verification
+
+- S0-12, 2026-12-29. Baseline 87 + 2 client checks, server 8 + 4 with one explicit opt-in skip, then 8 + 5 with Docker. Final clean client install, Prettier, type-aware Oxlint, native TypeScript 7.1.2, 87 + 4 checks, no-DOM and production build passed. Server Release 0 warnings/errors, 8 + 5 tests with PostgreSQL and 3 quality tests passed. All eight projects emitted the configured rules. InspectCode 0 errors, 0 warnings, 18 notes. API health 200. Both workflows passed local actionlint. Desktop and mobile Chrome viewport passes included restore, navigation, seasonal views and resizing. Cold 20 Mbit/s High median 2.250 → 2.225 s. Economy 9,189,920 bytes. See [diagnostics, negative controls and limits](docs/S0-12.md). No hosted CI, deployment or physical device verification.
 
 - S0-07, 2026-12-28. Client 87/87, architecture 2/2 and production build passed. The complete economy set measured 9,189,920 bytes including both formats, decoder and icons. At 20 Mbit/s, three cold runs per path gave median interactive textured views of 6.800 s originally, 2.039 s with KTX2, 1.853 s with forced JPEG and 1.938 s on automatic Low. Verified on-demand High/Ultra, switching, direct Sandbox entry and damaged or missing decoder inputs on local Chrome under the Pages base. [Request trace](docs/s0-07/cold-cache.csv). No deployed or physical device results.
 
@@ -48,6 +51,6 @@
 ## Remaining work and known risks
 
 - [ADRs 0001–0008](docs/adr/) are accepted. Module assemblies, internal contexts and public registration are in place. Contract projects start with actual consumers. Store migration, route changes, authentication, real providers, business endpoints and migrations remain future work.
-- Next, B10 review, S0-01–S0-05 review. S0-06–08 cover accessibility, payload and physical devices. S0-09–11 cover provider, database and competition readiness. S1–S4 remain planned.
+- Next, B10 review, S0-01–S0-05 and S0-12 review. S0-06–08 cover accessibility, payload and physical devices. S0-09–11 cover provider, database and competition readiness. S1–S4 remain planned.
 - **Before publication** review the authoritative TZ for planning details, confirm restricted prompt custody and run the remote checks only after authorization. Only disposable PostgreSQL roles verified. Production access, physical device coverage, AI eligibility and load capacity remain unverified.
 - **Historical evidence** in [VERIFICATION](VERIFICATION.md) and Phase A predates this work. The prior main CI and Pages results cannot certify these local workflow changes.

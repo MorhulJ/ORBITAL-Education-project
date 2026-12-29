@@ -14,7 +14,7 @@ npm run dev
 
 Open [ORBITAL locally](http://127.0.0.1:5174/ORBITAL-Education-project/) or the URL Vite prints. On Windows use `npm.cmd` if PowerShell blocks npm scripts. Keep the same origin to access existing browser saves. The client needs no API, database or keys.
 
-In `client/`, run `npm test` for the simulation suite and `npm run test:architecture` for import boundaries and the science type check. `npm run build` type-checks and builds. `npm run preview` serves the result. `npm run format` rewrites the configured sources and tests. CI deploys only `client/dist/` under `/ORBITAL-Education-project/` on GitHub Pages.
+For the [quality gates and results](docs/S0-12.md), follow [the verification commands](AGENTS.md#verify-before-completion). Run `npm run format:check`, `npm run lint` and `npm run typecheck` in `client/` before review. Run `npm test` for the simulation suite and `npm run test:architecture` for import boundaries and the science type check. `npm run build` type-checks and builds. `npm run preview` serves the result. `npm run format` rewrites the configured sources and tests. CI deploys only `client/dist/` under `/ORBITAL-Education-project/` on GitHub Pages.
 
 ## Server
 
@@ -30,7 +30,7 @@ dotnet run --project src/Orbital.Api -c Release --no-build --urls http://127.0.0
 
 Check [process liveness](http://127.0.0.1:5088/api/health). Open `server/Orbital.sln` in a .NET IDE if desired. The server directory selects the SDK through global.json.
 
-For the optional [PostgreSQL readiness check](server/postgres/README.md), start local Docker and run `dotnet test Orbital.sln -c Release -e ORBITAL_TEST_POSTGRES=1` from `server/`. It creates and removes an isolated database environment, including a restore rehearsal. No database credentials are required.
+For the [PostgreSQL readiness check required in CI](server/postgres/README.md), start local Docker and run `dotnet test Orbital.sln -c Release -e ORBITAL_TEST_POSTGRES=1` from `server/`. It creates and removes an isolated database environment, including a restore rehearsal. No database credentials are required.
 
 ## Project guide
 
@@ -73,15 +73,15 @@ Drag in **Position** or **Velocity** to update the XZ coordinates. Use the numer
 
 | Path | Responsibility |
 | --- | --- |
-| `client/src/data/` | Physical properties and Keplerian position solver |
-| `client/src/state/model.ts` | Simulation rates, clocks, mode and settings |
-| `client/src/scene/world.ts` | Frame loop, visibility, projected labels, hit testing and resource lifetime |
-| `client/src/scene/solar.ts`, `client/src/scene/surfaces/` and `client/src/scene/sky.ts` | Instanced belt, orbit geometry, local texture fallbacks, stellar and planetary shading |
-| `client/src/controls/` | Damped orbit controls, responsive framing, tracking, transfers and swept-sphere flight |
-| `client/src/scene/photo.ts`, `client/src/scene/resolution.ts` | Exposure pass, PNG capture and adaptive pixel budget |
-| `client/src/physics/` | Newtonian acceleration, fixed steps, contact handling, history and forecasts |
-| `client/src/scene/lab.ts` | Sandbox meshes, collision flashes and trajectory rendering |
-| `client/src/components/`, `client/src/App.tsx` and `client/src/styles/` | Responsive React controls, catalogue, editor and information panels |
+| `client/src/shared/lib/astronomy/` | Physical properties and Keplerian position solver |
+| `client/src/entities/simulation/model/simulation.ts` | Simulation rates, clocks, mode and settings |
+| `client/src/widgets/viewport/lib/scene/world.ts` | Frame loop, visibility, projected labels, hit testing and resource lifetime |
+| `client/src/widgets/viewport/lib/scene/solar.ts`, `client/src/widgets/viewport/lib/scene/surfaces/` and `client/src/widgets/viewport/lib/scene/sky.ts` | Instanced belt, orbit geometry, local texture fallbacks, stellar and planetary shading |
+| `client/src/widgets/viewport/lib/controls/` | Damped orbit controls, responsive framing, tracking, transfers and swept-sphere flight |
+| `client/src/widgets/viewport/lib/scene/photo.ts`, `client/src/widgets/viewport/lib/scene/resolution.ts` | Exposure pass, PNG capture and adaptive pixel budget |
+| `client/src/shared/lib/physics/` | Newtonian acceleration, fixed steps, contact handling, history and forecasts |
+| `client/src/widgets/viewport/lib/scene/lab.ts` | Sandbox meshes, collision flashes and trajectory rendering |
+| `client/src/app/`, `client/src/pages/`, `client/src/widgets/` and `client/src/shared/ui/` | Responsive React controls, catalogue, editor and information panels |
 
 ## Imagery
 
