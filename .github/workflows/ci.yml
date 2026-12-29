@@ -61,3 +61,5 @@ jobs:
       - run: dotnet restore Orbital.sln
       - run: dotnet build Orbital.sln -c Release --no-restore
       - run: dotnet test Orbital.sln -c Release --no-build
+        env:
+          ORBITAL_TEST_POSTGRES: '1'

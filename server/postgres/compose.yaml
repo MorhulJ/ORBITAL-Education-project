@@ -1,0 +1,24 @@
+# Local only. Use a unique project per run and never mount host database storage.
+services:
+  db:
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    environment:
+      POSTGRES_DB: orbital_probe
+      POSTGRES_PASSWORD_FILE: /run/secrets/bootstrap
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [bootstrap]
+    ports:
+      - "127.0.0.1::5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+      - /tmp
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/01-orbital.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "orbital_probe"]
+      interval: 1s
+      timeout: 3s
+      retries: 45
+secrets:
+  bootstrap:
+    environment: ORBITAL_PG_BOOTSTRAP

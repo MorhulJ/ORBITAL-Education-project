@@ -30,6 +30,8 @@ dotnet run --project src/Orbital.Api -c Release --no-build --urls http://127.0.0
 
 Check [process liveness](http://127.0.0.1:5088/api/health). Open `server/Orbital.sln` in a .NET IDE if desired. The server directory selects the SDK through global.json.
 
+For the optional [PostgreSQL readiness check](server/postgres/README.md), start local Docker and run `dotnet test Orbital.sln -c Release -e ORBITAL_TEST_POSTGRES=1` from `server/`. It creates and removes an isolated database environment, including a restore rehearsal. No database credentials are required.
+
 ## Project guide
 
 - [Requirements](docs/TZ.md), [plan](PLAN.md), [progress](PROGRESS.md)

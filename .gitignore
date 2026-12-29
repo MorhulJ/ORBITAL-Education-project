@@ -43,6 +43,11 @@ TestResults/
 *.user
 *.suo
 appsettings.Local.json
+# Local database exports and PostgreSQL password files
+*.pgdump
+*.dump
+.pgpass
+pgpass.conf
 
 # Private AI evidence
 ORBITAL-chat.md
