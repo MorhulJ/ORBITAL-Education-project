@@ -86,6 +86,8 @@ for (const ratio of [1, 0.9]) {
 '@ | node --import tsx --input-type=module
 ```
 
+**Resolved on 2026-12-29.** The [direct offline check](../s0-09/evaluation.md) now passes all 50 cases with the four FSD paths corrected. The following failure and workaround describe the earlier review at `f62451e` only.
+
 **Known verification defect.** From the root, `node docs/s0-09/validate.mjs` failed with ENOENT at the old astronomy path after the client move. The [validator](../s0-09/validate.mjs) has four stale paths. A read-only PowerShell rerun from the root with these path substitutions in memory passed all 50 cases, 100 distinct texts, 50 rubrics and six action kinds. The original command remains broken. No model or voice was evaluated.
 
 ```powershell
