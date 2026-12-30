@@ -126,10 +126,15 @@ export function Library({ sim, collapse, select, add, preset, open }: Props) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && items.length) select(items[0].id)
+              if (e.key === 'Enter' && items.length && !e.nativeEvent.isComposing) {
+                // Focus transfers to the inspector. Never let Enter also click its first button.
+                e.preventDefault()
+                select(items[0].id)
+              }
               if (e.key === 'Escape') {
-                setQuery('')
-                e.currentTarget.blur()
+                e.preventDefault()
+                if (query) setQuery('')
+                else collapse()
               }
             }}
           />

@@ -32,6 +32,7 @@ function slider(
       </span>
       <input
         aria-label={title}
+        aria-valuetext={label}
         type="range"
         min={min}
         max={max}
@@ -56,6 +57,16 @@ export function FlightTools({ sim, world, close }: Props) {
           keys.add(key)
         }}
         onLostPointerCapture={() => keys.delete(key)}
+        onKeyDown={(e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault()
+            keys.add(key)
+          }
+        }}
+        onKeyUp={(e) => {
+          if (e.key === ' ' || e.key === 'Enter') keys.delete(key)
+        }}
+        onBlur={() => keys.delete(key)}
       >
         {key === 'w' ? <ArrowUp /> : <ArrowDown />}
       </IconButton>

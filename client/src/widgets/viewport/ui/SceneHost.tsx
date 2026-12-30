@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { publicAssetUrl } from '@/shared/config/assetUrl'
+import { useSimSelector } from '@/entities/simulation/react'
 import { World } from '../lib/scene/world'
 import { bodyName } from '@/shared/i18n'
 import { useI18n } from '@/shared/i18n/context'
@@ -10,6 +11,7 @@ export function SceneHost() {
   const runtime = useOrbitalRuntime()
   const { locale, t } = useI18n()
   const { sim, worldRef, setProgress, setWorld, setError, sidebarTo, hide } = runtime
+  const editing = useSimSelector(sim, 'shell', (s) => s.editing)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
   const callbackRef = useRef({ select: runtime.select, stopTour: runtime.stopTour })
@@ -52,6 +54,8 @@ export function SceneHost() {
     <>
       <canvas
         ref={canvasRef}
+        tabIndex={editing ? -1 : 0}
+        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + -"
         onClick={() => {
           if (sim.photo && sim.hideUi) hide()
         }}

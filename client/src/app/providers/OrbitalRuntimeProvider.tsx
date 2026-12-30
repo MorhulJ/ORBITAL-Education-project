@@ -25,12 +25,22 @@ export function OrbitalRuntimeProvider({
   const { locale, t } = useI18n()
   const [sim] = useState(() => {
     const instance = new Simulation()
+    instance.setSetting('reducedMotion', matchMedia('(prefers-reduced-motion: reduce)').matches)
     if (initialMode === 'sandbox') {
       instance.mode = 'sandbox'
       instance.setSetting('trails', true)
     }
     return instance
   })
+  useEffect(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => {
+      sim.setSetting('reducedMotion', preference.matches)
+      if (preference.matches) sim.setSetting('cinematic', false)
+    }
+    preference.addEventListener('change', sync)
+    return () => preference.removeEventListener('change', sync)
+  }, [sim])
   const worldRef = useRef<World | null>(null)
   const [world, setWorld] = useState<World | null>(null)
   const [error, setError] = useState(false)
@@ -87,7 +97,7 @@ export function OrbitalRuntimeProvider({
       return
     }
     wasCinematic.current = sim.settings.cinematic
-    sim.setSetting('cinematic', true)
+    sim.setSetting('cinematic', !sim.settings.reducedMotion)
     if (isNarrow()) sidebarTo(false)
     sim.setControl('tour', true)
     sim.setControl('sciencePanel', false)
@@ -188,7 +198,8 @@ export function OrbitalRuntimeProvider({
 
   const change = useCallback(
     (key: keyof Settings, value: string | boolean) => {
-      if (key === 'cinematic') stopTour()
+      if (key === 'cinematic' || key === 'reducedMotion') stopTour()
+      if (key === 'reducedMotion' && value) sim.setSetting('cinematic', false)
       sim.setSetting(key, value as Settings[typeof key])
       if (key === 'realistic') worldRef.current?.focus(sim.selected, true, worldRef.current.rig.shot)
     },

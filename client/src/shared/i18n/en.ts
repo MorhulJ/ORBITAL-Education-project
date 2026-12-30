@@ -3,9 +3,11 @@ import type { Dictionary } from './types'
 export const en: Dictionary = {
   meta: {
     title: 'ORBITAL 2.0 — Solar System Explorer',
-    canvasAria: 'Interactive 3D solar system. Drag to rotate, scroll to zoom, right drag to pan.',
+    canvasAria:
+      'Interactive 3D solar system. Drag or use arrow keys to rotate, scroll or press + and − to zoom, right drag to pan.',
   },
   nav: {
+    moreTools: 'More camera tools',
     primaryModes: 'Primary modes',
     explore: 'Explore',
     sandbox: 'Sandbox',
@@ -135,6 +137,10 @@ export const en: Dictionary = {
     orbitPaths: 'Orbit paths',
     bodyLabels: 'Body labels',
     motionTrails: 'Motion trails',
+    accessibility: 'Accessibility',
+    projector: 'Projector contrast',
+    reducedMotion: 'Reduce motion',
+    shortcuts: 'Single-key shortcuts',
     cinematicCamera: 'Cinematic camera',
     scale: 'Scale',
     illustrated: 'Illustrated',
@@ -163,9 +169,9 @@ export const en: Dictionary = {
     title: 'Controls',
     close: 'Close',
     items: [
-      ['Orbit camera', 'Drag'],
+      ['Orbit camera', 'Drag / ← ↑ ↓ →'],
       ['Pan camera', 'Right drag'],
-      ['Zoom', 'Scroll / pinch'],
+      ['Zoom', 'Scroll / pinch / + −'],
       ['Play or pause', 'Space'],
       ['Reset simulation', 'R'],
       ['Change speed', '[   ]'],
@@ -286,9 +292,9 @@ export const en: Dictionary = {
     position: 'Position',
     velocity: 'Velocity',
     dragPositionNote:
-      'Left-drag to place the body. Right-drag to pan. Scroll to zoom at the pointer. Dashes predict motion.',
+      'Tap or drag to place. Right-drag to pan. Pinch or scroll to zoom. Dashes predict motion.',
     dragVelocityNote:
-      'Left-drag to set velocity. Right-drag to pan. Scroll to zoom at the pointer. Dashes predict motion.',
+      'Tap or drag to set velocity. Right-drag to pan. Pinch or scroll to zoom. Dashes predict motion.',
     outerOrbit: 'Outer orbit',
     manual: 'Manual',
     launchEstimate: '≈ {hours} h per orbit · {speed} km/s',

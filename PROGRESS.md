@@ -20,10 +20,13 @@
 | S0-09 | [Public provider review and synthetic evaluation kit](docs/s0-09/README.md) prepared on Yaroslav from `6692558`. | Open. Responsible adult, school and project owner decisions pending. No provider or voice tested or selected. |
 | S0-10 | Local PostgreSQL isolation and restore verified on Yaroslav from `6692558`. | Server review and [human approvals](server/postgres/README.md#human-decisions-before-real-data) pending. |
 | S0-11 | [Stage 0.6 competition evidence](docs/s0-11/README.md) prepared on the current branch from `f62451e`. Submission BLOCKED. | Owners and school to confirm Ukrainian route, team and supervisor. Appoint evidence custodian and subject teacher, resolve rights and disclosure, review deliverables and authorize trials. |
+| S0-06 | [Accessible controls and responsive layouts](docs/S0-06.md) implemented locally on Yaroslav from `ac17b05`. | Independent review and physical phone, tablet and classroom checks pending. |
 
 **Work in progress.** Local Phase B handoff on Yaroslav, base `145b86b`. No other developer assignment recorded here. Add one row per active ID, owner and branch. Preserve concurrent entries. No automatic staging, commits, push, merge or deployment.
 
 ## Current verification
+
+- S0-06, 2026-12-30. [Local evidence and reproduction](docs/S0-06.md) cover keyboard focus, touch, projector contrast and reduced motion. Clean install, formatting, type-aware lint, type check, 90 tests (87 before), no-DOM science compilation, four architecture tests and production bundle passed. Chrome emulation passed seven sizes. At 390 × 844, undersized non-marker overview controls fell from 18 to zero. Physical-device acceptance remains open.
 
 - S0-09 follow-up, 2026-12-29. Reproduced the S0-11 ENOENT failure and updated only the four frontend paths in the [offline validator](docs/s0-09/validate.mjs). `node docs/s0-09/validate.mjs` passed directly on Node 24.16.0 with 50 cases, 100 distinct texts, 50 rubrics and six Guide action kinds. Live evaluation remains blocked.
 

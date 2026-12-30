@@ -10,6 +10,9 @@ export const defaultSettings = {
   realistic: false,
   ephemeris: false,
   cinematic: false,
+  reducedMotion: false,
+  projector: false,
+  shortcuts: true,
   fps: false,
 }
 export type Settings = typeof defaultSettings

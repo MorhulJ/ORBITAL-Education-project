@@ -13,6 +13,7 @@ export interface Dictionary {
     readonly canvasAria: string
   }
   readonly nav: {
+    readonly moreTools: string
     readonly primaryModes: string
     readonly explore: string
     readonly sandbox: string
@@ -142,6 +143,10 @@ export interface Dictionary {
     readonly orbitPaths: string
     readonly bodyLabels: string
     readonly motionTrails: string
+    readonly accessibility: string
+    readonly projector: string
+    readonly reducedMotion: string
+    readonly shortcuts: string
     readonly cinematicCamera: string
     readonly scale: string
     readonly illustrated: string
