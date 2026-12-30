@@ -1,0 +1,737 @@
+/* Keep camera and placement coordinates relative to the same usable viewport. */
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+main {
+  --faint: #afbaca;
+  --dock-clearance: 86px;
+}
+main :is(button, input, select, summary, nav a, .credit) {
+  min-height: 44px;
+  min-width: 44px;
+  scroll-margin-block: 8px;
+}
+main :is(button, input, select, summary, a, canvas):focus-visible {
+  outline: 3px solid #ffca82;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px #16100c;
+}
+main canvas:focus-visible {
+  outline-offset: -5px;
+}
+main
+  :is(.choice, .switch, .shot-switch, .edit-tools, .presets, .lab-suggestions, .actions, .step-date)
+  button,
+main button.switch,
+.minor-toggle,
+.objname,
+.route span,
+.lab-tools button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.switch i {
+  flex: none;
+}
+.switch {
+  text-align: left;
+}
+.settings .choice:has(button:nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.credit {
+  display: flex;
+  align-items: center;
+}
+.glass {
+  --line: #ffffff35;
+}
+main .searchbox {
+  min-height: 46px;
+  margin-inline: 0;
+  flex: none;
+}
+.searchbox input::placeholder {
+  color: #aeb9ca;
+}
+.searchbox:focus-within {
+  border-color: var(--gold);
+}
+main .body-row,
+main .presets button {
+  height: auto;
+  min-height: max(44px, var(--row));
+  line-height: 1.3;
+  padding-block: 6px;
+}
+.library .heading,
+.library .lab-tools,
+.library .presets {
+  flex: none;
+}
+.library .body-group .body-row {
+  min-width: 0;
+  padding-inline: 5px;
+  gap: 6px;
+}
+.objname {
+  text-align: left;
+  overflow: visible;
+}
+.library .minor-toggle {
+  gap: 4px;
+  text-align: left;
+}
+.library.lab .lab-tools button {
+  height: auto;
+  padding-block: 6px;
+}
+.library.lab .bodylist {
+  min-height: 50px;
+}
+main .library {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+main .library.lab {
+  width: 258px;
+}
+main .viewtools {
+  gap: 0;
+  padding: 4px;
+}
+main .viewtools hr {
+  margin: 2px;
+}
+main .object-label {
+  display: inline-flex;
+  transform-origin: center;
+  margin-top: -13px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: white;
+}
+main .object-label[hidden] {
+  display: none;
+}
+main .object-label.pin::before {
+  top: 0;
+}
+main .object-label:is(:hover, .highlight) {
+  color: var(--gold);
+}
+main .object-label::after {
+  content: '';
+  position: absolute;
+  inset: 12px 0;
+  z-index: -1;
+  border-radius: 6px;
+  background: #040609c9;
+}
+main .dock {
+  padding-block: 8px;
+  z-index: 2;
+}
+main .dock:has(.speed-menu) {
+  z-index: 5;
+}
+main .playback .icon {
+  margin: 0;
+}
+main .speed-menu {
+  max-height: min(55vh, calc(100dvh - 160px));
+}
+main .details {
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+.details .facts {
+  min-height: 0;
+}
+.details :is(.heading, .planet-title) {
+  flex: none;
+}
+.details h1 {
+  margin-right: auto;
+}
+main .details .shot-switch {
+  flex-wrap: wrap;
+}
+main .details .shot-switch button {
+  min-width: 54px;
+}
+main .details dl > div {
+  gap: 10px;
+}
+main .details :is(dt, dd) {
+  overflow-wrap: anywhere;
+}
+main .details .edit-tools button {
+  min-width: 0;
+}
+.step-date {
+  flex-wrap: wrap;
+}
+main .step-date button {
+  flex: 1 0 29%;
+}
+main .shortcuts > div {
+  gap: 10px;
+}
+.shortcuts kbd {
+  white-space: normal;
+}
+#camera-tools:not([popover]) {
+  display: contents;
+}
+#camera-tools:popover-open {
+  display: flex;
+  position: fixed;
+  inset: calc(var(--top) + env(safe-area-inset-top) + 5px) max(8px, env(safe-area-inset-right)) auto auto;
+  margin: 0;
+  padding: 5px;
+  border-radius: 14px;
+  background: #10151f;
+  border: 1px solid #475366;
+  color: inherit;
+  box-shadow: 0 12px 44px #0009;
+}
+dialog.shade,
+dialog.settings-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  max-width: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  margin: 0;
+  border: none;
+  color: inherit;
+}
+dialog::backdrop {
+  background: transparent;
+}
+.settings-layer {
+  background: #01040a45;
+}
+.settings-layer .settings {
+  right: max(var(--edge), env(safe-area-inset-right));
+  top: calc(var(--top) + var(--edge) + env(safe-area-inset-top));
+  max-height: calc(
+    100% - var(--top) - var(--edge) * 2 - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  width: min(350px, calc(100% - 2 * var(--edge)));
+  overscroll-behavior: contain;
+  padding-top: 0;
+}
+.settings .heading {
+  position: sticky;
+  top: 0;
+  background: #10141c;
+  z-index: 1;
+  min-height: 54px;
+}
+.settings h3 {
+  margin-top: 8px;
+  padding-top: 14px;
+}
+main[data-reduced-motion='true'] *,
+main[data-reduced-motion='true'] *::before,
+main[data-reduced-motion='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto;
+}
+
+/* The projector setting changes UI contrast and type, never canvas exposure. */
+main[data-projector='true'] {
+  --glass: #080d15;
+  --line: #778597;
+  --faint: #e4ebf6;
+  --gold: #ffcf84;
+}
+main[data-projector='true'] :is(.glass, header) {
+  --line: #778597;
+  background: #080d15;
+  border-color: #778597;
+}
+main[data-projector='true']
+  :is(.glass, header)
+  :is(p, small, dt, dd, th, td, label, .icon:not(.play), .eyebrow, .lab-caption, .lab-live, h3) {
+  color: #f3f7ff;
+}
+main[data-projector='true']
+  :is(
+    .object-label,
+    button,
+    nav a,
+    p,
+    dt,
+    dd,
+    input,
+    select,
+    label,
+    th,
+    td,
+    .lab-caption,
+    .lab-live,
+    strong,
+    summary
+  ) {
+  font-size: clamp(14px, 1.1vw, 19px);
+}
+main[data-projector='true'] :is(h3, .eyebrow, small) {
+  font-size: clamp(12px, 0.9vw, 16px);
+}
+main[data-projector='true'] .object-label::after {
+  inset: 8px 0;
+  background: #020409;
+}
+main[data-projector='true'] .switch i {
+  outline: 1px solid white;
+}
+main[data-projector='true'] .body-row[aria-pressed='true'] {
+  outline: 1px solid var(--gold);
+  outline-offset: -2px;
+}
+@media (min-width: 1400px) {
+  main[data-projector='true'] .settings {
+    width: 420px;
+  }
+  main[data-projector='true'] .details {
+    width: 330px;
+  }
+  main[data-projector='true'] .library:not(.lab) {
+    width: 250px;
+  }
+}
+@media (max-width: 1250px) {
+  main .dock {
+    gap: 10px;
+    padding-inline: 10px;
+  }
+  .status button,
+  .help span {
+    display: none;
+  }
+  main .help {
+    justify-content: center;
+  }
+  main .tools {
+    gap: 0;
+  }
+  main .tour {
+    margin: 0;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 1050px) {
+  main .tools .tour span,
+  main .overview span {
+    display: none;
+  }
+  main .route {
+    max-width: min(44vw, 390px);
+    white-space: normal;
+  }
+}
+@media (max-width: 879px) {
+  header {
+    display: flex;
+    justify-content: space-between;
+  }
+  main .details {
+    bottom: var(--dock-clearance);
+    max-height: min(45%, 390px);
+    padding: 8px 12px;
+  }
+  main .details.expanded {
+    max-height: min(49%, 440px);
+  }
+  main .details.expanded .facts {
+    min-height: 84px;
+  }
+  main .details .planet-title {
+    gap: 0;
+  }
+  main .dock {
+    gap: 6px;
+    padding: 6px;
+  }
+  main .viewtools {
+    flex-direction: row;
+  }
+  main .viewtools hr {
+    height: 22px;
+    width: 1px;
+    border: 0;
+    background: var(--line);
+    margin: 0;
+  }
+  main .library {
+    max-height: calc(100% - var(--top) - 110px);
+  }
+  main .library.lab .bodylist {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
+  main:has(.library) .details {
+    display: none;
+  }
+  main .route {
+    max-width: calc(100% - 2 * var(--edge));
+    width: max-content;
+  }
+}
+@media (max-width: 740px) {
+  header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  header .brand sup {
+    display: none;
+  }
+  main .dock .divider {
+    display: none;
+  }
+  main .overview {
+    margin: 0;
+    padding: 0;
+  }
+  main .tools .icon,
+  main .tools .tour {
+    padding: 0;
+  }
+  main .playback {
+    gap: 0;
+  }
+  main .speed {
+    gap: 2px;
+  }
+  main .date {
+    min-width: 0;
+  }
+  main .rate {
+    min-width: 64px;
+    padding: 0 2px;
+    gap: 0;
+  }
+}
+@media (max-width: 610px) {
+  main {
+    --edge: 10px;
+    --dock-clearance: 80px;
+  }
+  main .dock {
+    width: calc(100% - 12px);
+    max-width: 480px;
+    gap: 0;
+    padding: 5px;
+    bottom: 8px;
+  }
+  main .dock .date {
+    width: 21%;
+    flex: none;
+  }
+  main .dock :is(strong, small) {
+    font-size: 10.5px;
+    white-space: normal;
+    display: block;
+  }
+  main .dock .rate {
+    font-size: 11px;
+  }
+  main .dock .overview {
+    min-width: 44px;
+  }
+  main .viewtools {
+    padding: 2px;
+  }
+  main .open-sidebar {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  main .library,
+  main .library.lab {
+    width: calc(100% - 2 * var(--edge));
+    bottom: var(--dock-clearance);
+    top: auto;
+    max-height: min(60%, 560px);
+    padding: 8px 14px;
+  }
+  main .library .bodylist {
+    overflow: visible;
+    flex: none;
+  }
+  main .library .heading:first-child {
+    position: sticky;
+    top: -8px;
+    background: #10151e;
+    z-index: 1;
+  }
+  main .library {
+    scroll-padding-top: 50px;
+    background: #10151e;
+  }
+  main:has(.library) .viewtools {
+    display: none;
+  }
+  main .details .heading:first-child {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    gap: 0;
+  }
+  main .details .heading .eyebrow {
+    display: none;
+  }
+  main .details .planet-title {
+    padding-right: 88px;
+  }
+  main .details h1 {
+    font-size: 20px;
+  }
+  main .details .shot-switch {
+    margin-top: 5px;
+  }
+  main .details.expanded .facts {
+    overflow: visible;
+    flex: none;
+  }
+  main .details .facts dl {
+    display: block;
+  }
+  main .settings {
+    top: auto;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    max-height: min(84%, 680px);
+    left: 50%;
+    transform: translateX(-50%);
+    animation: none;
+  }
+  main .settings :is(button, input),
+  main .grid :is(input, select),
+  main .searchbox input {
+    font-size: 16px;
+  }
+  .shade .modal {
+    padding: 15px;
+  }
+  .modal .grid {
+    flex-wrap: wrap;
+  }
+  .modal .grid label {
+    flex-basis: 124px;
+  }
+  main .route {
+    top: calc(var(--top) + 62px);
+  }
+  main .status {
+    pointer-events: none;
+  }
+  main .tour {
+    gap: 0;
+  }
+}
+@media (max-width: 389px) {
+  main .open-sidebar span {
+    display: none;
+  }
+  main .dock {
+    display: grid;
+    grid-template-columns: 1fr auto 44px;
+    gap: 0 4px;
+  }
+  main .dock .date {
+    grid-row: 1;
+    grid-column: 1;
+    width: auto;
+  }
+  main .dock .speed {
+    grid-column: 2/-1;
+    grid-row: 1;
+    justify-content: end;
+  }
+  main .dock .speed input {
+    display: block;
+    width: 80px;
+  }
+  main .dock .playback {
+    grid-column: 1/3;
+    justify-content: space-around;
+  }
+  main .dock .overview {
+    grid-column: 3;
+  }
+  main {
+    --dock-clearance: 116px;
+  }
+  main .dock .speed-menu {
+    right: 0;
+    bottom: 48px;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  main .viewtools {
+    top: calc(var(--top) + 6px);
+    transform: none;
+    padding: 2px;
+  }
+  main .open-sidebar {
+    top: calc(var(--top) + 6px);
+  }
+  main .details {
+    padding: 5px 10px;
+    max-height: calc(100% - var(--top) - var(--dock-clearance) - 5px);
+  }
+  main .details .facts {
+    overflow: visible;
+    flex: none;
+  }
+  main .details.expanded :is(.shot-switch, .edit-tools) {
+    display: flex;
+  }
+  main .library,
+  main .library.lab {
+    max-height: calc(100% - var(--top) - var(--dock-clearance) - 5px);
+  }
+  main .library .bodylist {
+    overflow: visible;
+    flex: none;
+  }
+  main .settings {
+    top: 12px;
+    bottom: auto;
+    max-height: calc(100% - 24px);
+  }
+  main .dock {
+    bottom: 6px;
+    padding-block: 4px;
+  }
+}
+@media (min-width: 611px) and (max-width: 879px) and (max-height: 570px) {
+  main .details,
+  main .details.expanded {
+    left: auto;
+    right: 10px;
+    top: calc(var(--top) + 6px);
+    bottom: auto;
+    transform: none;
+    width: 280px;
+    max-height: calc(100% - var(--top) - 85px);
+  }
+  main .details .heading:first-child {
+    position: absolute;
+    right: 10px;
+    top: 5px;
+    gap: 0;
+  }
+  main .details .planet-title {
+    padding-right: 88px;
+  }
+}
+
+main .heading > .icon:last-child {
+  margin-right: 0;
+}
+main .details .heading .expand {
+  margin-left: auto;
+}
+main .settings .choice button {
+  padding-inline: 4px;
+}
+main .settings .switch i {
+  background-color: #677486;
+}
+main .settings .switch[aria-checked='true'] i {
+  background-color: var(--gold);
+}
+main .settings .switch[aria-checked='true'] i::after {
+  background-color: #211810;
+}
+main .date:focus-visible {
+  border-radius: 8px;
+}
+main .settings {
+  scroll-padding-block-start: 58px;
+}
+main .presets button {
+  text-align: left;
+}
+main .photo-hud {
+  max-height: calc(100% - 36px);
+  overflow: auto;
+}
+main .photo-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+main .camera-slider span {
+  flex-wrap: wrap;
+}
+main .camera-slider b {
+  white-space: nowrap;
+}
+main .photo-actions .primary {
+  white-space: normal;
+}
+main[data-projector='true'] .details .shot-switch button {
+  font-size: 14px !important;
+}
+@media (max-width: 880px) {
+  main .photo-hud {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  main .photo-hud .camera-slider {
+    width: 44%;
+  }
+  main .photo-actions {
+    width: 100%;
+  }
+}
+@media (max-width: 490px) {
+  main .photo-actions .primary {
+    order: 1;
+    flex-basis: 100%;
+    margin: 4px 0 0;
+  }
+  main .photo-actions {
+    justify-content: space-evenly;
+  }
+  main .photo-hud {
+    gap: 6px;
+  }
+  main .photo-hud .camera-slider {
+    width: 46%;
+  }
+  main .date-edit label {
+    flex-basis: 145px;
+  }
+  main .details h1 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 610px) and (max-height: 430px) {
+  main .details,
+  main .details.expanded {
+    max-height: 38%;
+  }
+}
+@media (forced-colors: active) {
+  main :focus-visible {
+    outline-color: Highlight;
+  }
+  .switch i {
+    border: 2px solid ButtonText;
+  }
+  .switch[aria-checked='true'] i {
+    border-color: Highlight;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { NavLink } from 'react-router'
 import {
   Boxes,
@@ -8,6 +8,7 @@ import {
   Maximize,
   Minimize,
   Minus,
+  Ellipsis,
   Navigation,
   Orbit,
   Plus,
@@ -25,6 +26,14 @@ import { APP_ROUTES } from '../router/routes'
 import { isNarrow, useOrbitalRuntime } from '@/widgets/viewport'
 
 export function AppHeader() {
+  const [compact, setCompact] = useState(() => matchMedia('(max-width: 490px)').matches)
+  const more = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const query = matchMedia('(max-width: 490px)')
+    const sync = () => setCompact(query.matches)
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
   const runtime = useOrbitalRuntime()
   const { t } = useI18n()
   const { sim, tour, panel, setPanel, startTour, toggleFlight, togglePhoto, fullscreen, isFullscreen } =
@@ -48,34 +57,48 @@ export function AppHeader() {
         </NavLink>
       </nav>
       <div className="tools">
-        {!lab && (
-          <button
-            className="tour"
-            aria-label={tour ? t.nav.stopTourAria : t.nav.startTourAria}
-            title={tour ? t.nav.stopTourAria : t.nav.startTourAria}
-            onClick={startTour}
-          >
-            {tour ? <Square size={14} fill="currentColor" /> : <Video size={16} />}
-            <span>{tour ? t.nav.stopTour : t.nav.startTour}</span>
-          </button>
+        {compact && (
+          <IconButton title={t.nav.moreTools} popoverTarget="camera-tools">
+            <Ellipsis />
+          </IconButton>
         )}
-        <IconButton
-          title={flight ? t.nav.returnToOrbit : t.nav.freeFlight}
-          aria-pressed={flight}
-          onClick={toggleFlight}
+        <div
+          id="camera-tools"
+          ref={more}
+          popover={compact ? 'auto' : undefined}
+          onClickCapture={() => {
+            if (compact) more.current?.hidePopover()
+          }}
         >
-          <Navigation />
-        </IconButton>
-        <IconButton title={t.nav.photoMode} onClick={togglePhoto}>
-          <Camera />
-        </IconButton>
-        <IconButton
-          className="fullscreen-btn"
-          title={t.nav.fullscreen}
-          onClick={() => void fullscreen()}
-        >
-          {isFullscreen ? <Minimize /> : <Maximize />}
-        </IconButton>
+          {!lab && (
+            <button
+              className="tour"
+              aria-label={tour ? t.nav.stopTourAria : t.nav.startTourAria}
+              title={tour ? t.nav.stopTourAria : t.nav.startTourAria}
+              onClick={startTour}
+            >
+              {tour ? <Square size={14} fill="currentColor" /> : <Video size={16} />}
+              <span>{tour ? t.nav.stopTour : t.nav.startTour}</span>
+            </button>
+          )}
+          <IconButton
+            title={flight ? t.nav.returnToOrbit : t.nav.freeFlight}
+            aria-pressed={flight}
+            onClick={toggleFlight}
+          >
+            <Navigation />
+          </IconButton>
+          <IconButton title={t.nav.photoMode} onClick={togglePhoto}>
+            <Camera />
+          </IconButton>
+          <IconButton
+            className="fullscreen-btn"
+            title={t.nav.fullscreen}
+            onClick={() => void fullscreen()}
+          >
+            {isFullscreen ? <Minimize /> : <Maximize />}
+          </IconButton>
+        </div>
         <IconButton
           title={t.nav.settings}
           className="settings-btn"
@@ -162,6 +185,7 @@ export function useGlobalShortcuts() {
   const runtime = useOrbitalRuntime()
   const {
     sim,
+    worldRef,
     panel,
     setPanel,
     sidebar,
@@ -182,15 +206,19 @@ export function useGlobalShortcuts() {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return
+      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || e.isComposing) return
+      if (
+        document.querySelector('dialog[open]') ||
+        document.querySelector('#camera-tools[popover]')?.matches(':popover-open')
+      )
+        return
       if (
         e.key !== 'Escape' &&
         e.target instanceof Element &&
-        e.target.closest('input:not([type=range]),textarea,select,[contenteditable=true]')
+        e.target.closest('input,textarea,select,[contenteditable=true]')
       )
         return
       if (e.key === 'Escape') {
-        if (e.target instanceof HTMLInputElement && e.target.type === 'search') return
         if (panel) closePanel()
         else if (sim.hideUi) hide()
         else if (sim.photo) togglePhoto()
@@ -199,10 +227,45 @@ export function useGlobalShortcuts() {
         else select(null)
         return
       }
-      if (panel === 'editor' || panel === 'help' || panel === 'calendar' || e.repeat) return
-      const k = e.key.toLowerCase()
-      if (k === ' ' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))
+      if (panel === 'editor' || panel === 'help' || panel === 'calendar') return
+      if (
+        e.target instanceof HTMLCanvasElement &&
+        !sim.flight &&
+        ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-'].includes(e.key)
+      ) {
+        const rig = worldRef.current?.rig
+        if (!rig) return
+        const step = Math.PI / 24
+        switch (e.key) {
+          case 'ArrowLeft':
+            rig.orbit(-step, 0)
+            break
+          case 'ArrowRight':
+            rig.orbit(step, 0)
+            break
+          case 'ArrowUp':
+            rig.orbit(0, -step)
+            break
+          case 'ArrowDown':
+            rig.orbit(0, step)
+            break
+          case '+':
+          case '=':
+            rig.zoom(0.84)
+            break
+          case '-':
+            rig.zoom(1 / 0.84)
+            break
+          default:
+            break
+        }
+        e.preventDefault()
+        stopTour()
         return
+      }
+      if (e.repeat || (!sim.settings.shortcuts && e.key.length === 1 && e.key !== ' ')) return
+      const k = e.key.toLowerCase()
+      if (k === ' ' && e.target instanceof Element && e.target.closest('button, summary, a')) return
       if (k === 'p') {
         if (sim.photo) void capture()
         else togglePhoto()
@@ -257,6 +320,7 @@ export function useGlobalShortcuts() {
           }
           break
         case '?':
+          sim.setControl('sciencePanel', false)
           setPanel('help')
           break
       }

@@ -1,5 +1,5 @@
 import { publicAssetUrl } from '@/shared/config/assetUrl'
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { bodies } from '@/shared/lib/astronomy'
 const core = new Set<string>(bodies.slice(0, 10).map((b) => b.id))
@@ -22,6 +22,17 @@ export function Close({ close, title }: { close: () => void; title?: string }) {
     </IconButton>
   )
 }
+// The native modal makes the background inert and returns focus to its opener.
+export function useModal() {
+  const ref = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    const dialog = ref.current!
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+  return ref
+}
+
 export function Modal({
   title,
   close,
@@ -33,21 +44,25 @@ export function Modal({
   closeTitle?: string
   children: ReactNode
 }) {
+  const ref = useModal()
   return (
-    <div
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={close}
       className="shade"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close()
       }}
     >
-      <section className="glass modal" aria-label={title} role="dialog" aria-modal="true">
+      <section className="glass modal">
         <div className="heading">
           <h2>{title}</h2>
           <Close close={close} title={closeTitle} />
         </div>
         {children}
       </section>
-    </div>
+    </dialog>
   )
 }
 export function Thumb({ id, color }: { id: string; color?: string }) {

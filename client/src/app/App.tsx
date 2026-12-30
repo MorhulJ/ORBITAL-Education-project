@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { Keyboard } from 'lucide-react'
 import {
@@ -18,6 +18,7 @@ import { OrbitalRuntimeProvider } from './providers/OrbitalRuntimeProvider'
 import { ExploreScreen } from '@/pages/explore'
 import { SandboxScreen } from '@/pages/sandbox'
 import './styles/upgrade.css'
+import './styles/accessibility.css'
 
 function ModeRouteSync() {
   const { pathname } = useLocation()
@@ -61,10 +62,45 @@ function PersistentShell() {
   const editing = useSimSelector(sim, 'shell', (s) => s.editing)
   const sciencePanel = useSimSelector(sim, 'shell', (s) => s.sciencePanel)
 
+  const projector = useSimSelector(sim, 'settings', (s) => s.projector)
+  const reducedMotion = useSimSelector(sim, 'settings', (s) => s.reducedMotion)
   useGlobalShortcuts()
 
+  // Panels that leave the scene interactive are non-modal. Restore a stable
+  // equivalent when changing modes has unmounted the original trigger.
+  const sidebarWasOpen = useRef(runtime.sidebar)
+  const previousPanel = useRef(panel)
+  const trigger = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    const last = previousPanel.current
+    previousPanel.current = panel
+    const hadSidebar = sidebarWasOpen.current
+    sidebarWasOpen.current = runtime.sidebar
+    const focus = (selector: string) => document.querySelector<HTMLElement>(selector)?.focus()
+    if (panel === 'editor' || panel === 'science' || panel === 'files') {
+      if (last !== panel) {
+        trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+        focus('.lab-editor .heading button, .lab-panel .heading button')
+      }
+    } else if (!panel) {
+      if (last === 'editor' || last === 'science' || last === 'files') {
+        if (trigger.current?.isConnected && trigger.current !== document.body) trigger.current.focus()
+        else focus('.details .planet-title button, .lab-list-title button:not(:disabled), .open-sidebar')
+        trigger.current = null
+      } else if (hadSidebar !== runtime.sidebar && !photo && !flight) {
+        if (runtime.sidebar) focus('.library .heading button')
+        else if (selected) focus('.details .planet-title button')
+        else focus('.open-sidebar')
+      }
+    }
+  }, [runtime.sidebar, panel, flight, photo, selected])
+
   return (
-    <main className={selected ? 'focused' : ''}>
+    <main
+      className={selected ? 'focused' : ''}
+      data-projector={projector}
+      data-reduced-motion={reducedMotion}
+    >
       <ModeRouteSync />
       <SceneHost />
       {!editing && !photo && (
@@ -73,6 +109,7 @@ function PersistentShell() {
           {flight && world && <FlightTools sim={sim} world={world} close={toggleFlight} />}
           {!selected && !flight && !sciencePanel && <ViewTools />}
           <button
+            aria-label={t.nav.controlsTitle}
             className="help"
             title={t.nav.controlsTitle}
             onClick={() => {

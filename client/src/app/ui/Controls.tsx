@@ -72,7 +72,11 @@ export function Controls({
       if (!ref.current?.contains(e.target as Node)) setMenu(false)
     }
     function escape(e: KeyboardEvent) {
-      if (e.key === 'Escape') setMenu(false)
+      if (menu && e.key === 'Escape') {
+        e.preventDefault()
+        setMenu(false)
+        ref.current?.querySelector('button')?.focus()
+      }
     }
     document.addEventListener('pointerdown', out)
     document.addEventListener('keydown', escape)
@@ -80,7 +84,7 @@ export function Controls({
       document.removeEventListener('pointerdown', out)
       document.removeEventListener('keydown', escape)
     }
-  }, [])
+  }, [menu])
   const speeds = sim.speeds,
     i = speeds.indexOf(playback.rate)
   return (
@@ -127,6 +131,7 @@ export function Controls({
         />
         <button
           className="rate"
+          aria-label={t.controls.speedPresets + ' · ' + formatSpeedName(locale, playback.rate)}
           title={t.controls.speedPresets}
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
@@ -141,6 +146,7 @@ export function Controls({
                 key={s}
                 onClick={() => {
                   rate(n)
+                  ref.current?.querySelector('button')?.focus()
                   setMenu(false)
                 }}
                 aria-pressed={i === n}

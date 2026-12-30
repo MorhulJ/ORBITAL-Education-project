@@ -276,7 +276,7 @@ export class CameraRig {
     const end = new T.Spherical().setFromVector3(axis.multiplyScalar(distance))
     end.theta =
       start.theta + Math.atan2(Math.sin(end.theta - start.theta), Math.cos(end.theta - start.theta))
-    const fast = instant || matchMedia('(prefers-reduced-motion: reduce)').matches
+    const fast = instant || this.sim.settings.reducedMotion
     this.flight = {
       from,
       toward,
@@ -286,6 +286,16 @@ export class CameraRig {
       duration: fast ? 0.001 : this.sim.settings.cinematic ? 2.45 : 1.32,
     }
     this.previous.copy(toward)
+  }
+  // Keyboard orbit uses the same target and manual framing rules as a pointer drag.
+  orbit(horizontal: number, vertical: number) {
+    const { camera, controls } = this
+    this.zoom(1)
+    const angles = new T.Spherical().setFromVector3(delta.subVectors(camera.position, controls.target))
+    angles.theta += horizontal
+    angles.phi = T.MathUtils.clamp(angles.phi + vertical, 0.02, Math.PI - 0.02)
+    camera.position.setFromSpherical(angles).add(controls.target)
+    controls.update()
   }
   zoom(factor: number) {
     this.flight = undefined
@@ -298,11 +308,13 @@ export class CameraRig {
   }
   update(dt: number, focus?: Target) {
     const { controls: c, camera, flight: f } = this
+    const instant = this.sim.settings.reducedMotion
+    c.enableDamping = !instant
     if (this.sim.editing) {
       this.flight = undefined
       this.syncOffset(1)
       const view = this.placement
-      view.update(dt, this.sim.placementSpan, this.sim.sandbox.preview)
+      view.update(dt, this.sim.placementSpan, this.sim.sandbox.preview, instant)
       c.target.copy(view.center)
       camera.position
         .copy(this.overviewAxis())
@@ -319,6 +331,7 @@ export class CameraRig {
       nextW,
       nextH,
       this.sim.sheetHeight,
+      this.sim.settings.projector,
       this.sidebar,
       this.sim.photo,
       this.sim.sciencePanel,
@@ -333,7 +346,7 @@ export class CameraRig {
       }
       this.resizeFramed = true
     }
-    this.syncOffset(viewportChanged ? 1 : 1 - Math.exp(-dt * 9))
+    this.syncOffset(instant || viewportChanged ? 1 : 1 - Math.exp(-dt * 9))
     if (this.sim.flight) {
       this.pilot.update(dt, this.targets)
       this.finish()
@@ -380,7 +393,7 @@ export class CameraRig {
       }
     }
     if (f) {
-      f.t = Math.min(1, f.t + dt / f.duration)
+      f.t = instant ? 1 : Math.min(1, f.t + dt / f.duration)
       const u = ease(f.t)
       if (focus) f.toward.copy(this.center)
       c.target.lerpVectors(f.from, f.toward, u)
@@ -405,12 +418,16 @@ export class CameraRig {
     }
     if (focus) this.previous.copy(this.center)
     if (!f && this.autoDistance) {
-      const radius = T.MathUtils.lerp(c.getDistance(), this.autoDistance, 1 - Math.exp(-dt * 10))
+      const radius = T.MathUtils.lerp(
+        c.getDistance(),
+        this.autoDistance,
+        instant ? 1 : 1 - Math.exp(-dt * 10),
+      )
       camera.position.sub(c.target).setLength(radius).add(c.target)
       if (Math.abs(radius / this.autoDistance - 1) < 0.00001) this.autoDistance = 0
     }
     if (this.desiredZoom !== 1) {
-      const step = this.desiredZoom ** (1 - Math.exp(-dt * 12))
+      const step = this.desiredZoom ** (instant ? 1 : 1 - Math.exp(-dt * 12))
       camera.position.sub(c.target).multiplyScalar(step).add(c.target)
       this.desiredZoom /= step
       if (Math.abs(this.desiredZoom - 1) < 0.001) this.desiredZoom = 1

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { TapGesture } from '../controls/tap'
 import { SolarScene, type Target } from './solar'
 import { LabScene } from './lab'
 import { Sky } from './sky'
@@ -46,7 +47,7 @@ export class World {
   private labTargets = new Map<string, Target>()
   private current: Target[] = []
   private signal = new AbortController()
-  private down?: [number, number]
+  private readonly tap = new TapGesture()
   private hover?: string
   private frameId = 0
   private loaded = false
@@ -98,7 +99,7 @@ export class World {
       'pointerdown',
       (e) => {
         if (this.sim.editing || this.sim.flight || this.sim.photo) return
-        this.down = e.button === 0 ? [e.clientX, e.clientY] : undefined
+        this.tap.start(e.pointerId, e.clientX, e.clientY, e.isPrimary && e.button === 0)
       },
       { signal },
     )
@@ -106,6 +107,7 @@ export class World {
       'pointermove',
       (e) => {
         if (this.sim.editing || this.sim.flight || this.sim.photo) return
+        this.tap.move(e.pointerId, e.clientX, e.clientY)
         const hit = this.hit(e)
         this.hover = hit
         canvas.style.cursor = e.buttons ? 'grabbing' : hit ? 'pointer' : 'grab'
@@ -117,19 +119,19 @@ export class World {
       (e) => {
         if (this.sim.editing || this.sim.flight || this.sim.photo) return
         const id = this.hit(e)
-        if (this.down && id && Math.hypot(e.clientX - this.down[0], e.clientY - this.down[1]) < 5)
-          this.hooks.pick(id)
-        this.down = undefined
+        if (this.tap.finish(e.pointerId, e.clientX, e.clientY) && id) this.hooks.pick(id)
+        this.tap.cancel()
         this.hover = undefined
         canvas.style.cursor = 'grab'
       },
       { signal },
     )
+    canvas.addEventListener('pointercancel', () => this.tap.cancel(), { signal })
     canvas.addEventListener(
       'pointerleave',
       () => {
         this.hover = undefined
-        this.down = undefined
+        this.tap.cancel()
       },
       { signal },
     )
@@ -158,7 +160,7 @@ export class World {
       const x = e.clientX - rect.left - m.x,
         y = e.clientY - rect.top - m.y
       if (
-        Math.hypot(x, y) <= Math.max(11, m.r) ||
+        Math.hypot(x, y) <= Math.max(e.pointerType === 'touch' ? 22 : 11, m.r) ||
         (id === 'saturn' && Math.hypot(x * 0.47, y + x * 0.34) < m.r)
       ) {
         hit = id
@@ -238,6 +240,8 @@ export class World {
       if (!m) {
         const el = document.createElement('button')
         el.className = 'object-label'
+        // Moving overlays duplicate the complete, stable keyboard catalog.
+        el.tabIndex = -1
         el.style.setProperty('--pin', t.color)
         el.addEventListener('click', () => this.hooks.pick(t.id))
         this.overlay.append(el)
@@ -270,17 +274,17 @@ export class World {
     for (const [id, m] of this.markers) {
       const focused = sim.selected === id
       const active = this.hover === id || focused
-      const y = m.y + Math.max(4, m.r * (id === 'saturn' ? 1.28 : 1)) + 8
+      let y = m.y + Math.max(4, m.r * (id === 'saturn' ? 1.28 : 1)) + 8
       const obj = !sim.inLab && bodies.find((b) => b.id === id)
       const small = obj && (obj.parent || obj.kind === 'Dwarf planet' || obj.kind === 'Comet')
-      const width = 10 + m.el.textContent.length * 3.65
+      const width = Math.max(22, 9 + m.el.textContent.length * (sim.settings.projector ? 5.5 : 4))
       let visible =
         m.visible &&
         sim.settings.labels &&
         m.x > width &&
         m.x < this.w - width &&
         y > 61 &&
-        y < this.h - 87 &&
+        y < this.h - 109 &&
         (active ||
           (obj &&
             obj.parent === sim.selected &&
@@ -289,6 +293,13 @@ export class World {
           (small && m.r > 2.8 && (sim.selected || m.r > 6)) ||
           (sim.selected && !small && m.r > 2))
       if (visible && !active) {
+        // Allow a short downward offset before dropping a crowded label.
+        // Reserve the full hit target, including transparent padding.
+        const limit = Math.min(y + 15, this.h - 109)
+        for (const [ox, oy, ow] of occupied) {
+          if (Math.abs(ox - m.x) < width + ow && Math.abs(oy - y) < 44) y = oy + 44
+        }
+        if (y > limit) visible = false
         for (const other of this.markers.values()) {
           if (other === m || !other.visible) continue
           if (
@@ -299,7 +310,7 @@ export class World {
             break
           }
         }
-        if (occupied.some(([ox, oy, ow]) => Math.abs(ox - m.x) < width + ow && Math.abs(oy - y) < 21))
+        if (occupied.some(([ox, oy, ow]) => Math.abs(ox - m.x) < width + ow && Math.abs(oy - y) < 44))
           visible = false
       }
       m.el.hidden = !visible

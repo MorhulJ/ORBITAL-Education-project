@@ -26,17 +26,26 @@ export function placementDistance(h: number, area: { width: number; height: numb
 export function contentRect(w: number, h: number, sim: Simulation, library: boolean) {
   if (sim.photo || sim.flight) return { x: 0, y: 0, width: w, height: h }
   if (sim.editing)
-    return w >= 960
+    return w >= 960 || (h <= 500 && w > 620)
       ? { x: 345, y: 0, width: w - 345, height: h }
       : { x: 0, y: 0, width: w, height: Math.max(h - 320, h * 0.42) }
+  const sideSheet = w > 610 && w < 880 && h <= 570 && !!sim.selected
   const wide = w >= 880
   const gap = wide ? (h <= 740 ? 15 : T.MathUtils.clamp(w * 0.018, 16, 32)) : 14
   const top = wide ? (h <= 740 ? 60 : 70) : 59
-  const left = wide && library ? (sim.inLab ? 258 : w <= 1100 ? 203 : 222) + gap * 2 : 0
-  const right = wide && sim.selected ? 300 + gap * 2 : sim.sciencePanel && w > 620 ? 313 + gap * 2 : 0
+  const projector = sim.settings.projector && w >= 1400
+  const libraryWidth = sim.inLab ? 258 : projector ? 250 : w <= 1100 ? 203 : 222
+  const left = wide && library ? libraryWidth + gap * 2 : 0
+  const right = sideSheet
+    ? 300
+    : wide && sim.selected
+      ? (projector ? 330 : 300) + gap * 2
+      : sim.sciencePanel && w > 620
+        ? 313 + gap * 2
+        : 0
   const bottom =
-    sim.selected && !wide
-      ? sim.sheetHeight + 104
+    sim.selected && !wide && !sideSheet
+      ? sim.sheetHeight + (w < 390 ? 126 : 104)
       : sim.sciencePanel && w <= 620
         ? h * 0.47 + 91
         : h < 555

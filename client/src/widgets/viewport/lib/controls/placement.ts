@@ -78,7 +78,7 @@ export class PlacementView {
     this.destination.set(0, 0, 0)
   }
 
-  update(dt: number, goal: number, draft?: Body) {
+  update(dt: number, goal: number, draft?: Body, instant = false) {
     if (this.requested !== goal) {
       // Snapshot the draft only on zoom. Following it during placement
       // would also move the plane under the pointer and feed back into drag.
@@ -92,7 +92,7 @@ export class PlacementView {
     // Interpolate in log distance for consistent speed across orders of
     // magnitude. Apply the same fraction of the travel to the focal point.
     const gap = Math.log(goal / this.span)
-    if (Math.abs(gap) < 1e-4) {
+    if (instant || Math.abs(gap) < 1e-4) {
       this.span = goal
       this.center.copy(this.destination)
       return

@@ -49,6 +49,7 @@ export function Placement({
     const plane = surface.current!,
       controls = toolbar.current!
     const wheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey) return
       event.preventDefault()
       if (pan.current || !event.deltaY) return
       if (touches.current.size) pinching.current = true
@@ -73,6 +74,10 @@ export function Placement({
       controls.removeEventListener('wheel', wheel)
     }
   }, [sim, zoom, rig, minSpan])
+  const midpoint = () => {
+    const [a, b] = touches.current.values()
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+  }
   const distance = () => {
     const [a, b] = touches.current.values()
     return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
@@ -137,13 +142,32 @@ export function Placement({
           if (pinching.current) {
             if (touches.current.size === 2) {
               const before = distance()
+              const startPoint = midpoint()
               pointer.x = event.clientX
               pointer.y = event.clientY
-              zoom((sim.placementSpan * before) / distance())
+              // Keep the same point on the placement plane under the pinch midpoint.
+              const bounds = event.currentTarget.getBoundingClientRect()
+              const height = sim.sandbox.preview?.position[1] ?? 0
+              const next = midpoint()
+              const from = planePoint(rig.camera, bounds, startPoint.x, startPoint.y, height)
+              const to = planePoint(rig.camera, bounds, next.x, next.y, height)
+              const goal = Math.max(
+                minSpan,
+                Math.min(MAX_SPAN, (sim.placementSpan * before) / distance()),
+              )
+              if (from && to) {
+                rig.placement.panBy(from, to)
+                rig.placement.zoomAt(goal, from)
+              }
+              zoom(goal)
             }
             return
           }
-          if (Math.hypot(pointer.x - event.clientX, pointer.y - event.clientY) > 3) moving.current = true
+          if (
+            Math.hypot(pointer.x - event.clientX, pointer.y - event.clientY) >
+            (event.pointerType === 'touch' ? 8 : 3)
+          )
+            moving.current = true
           if (moving.current) place(event)
         }}
         onPointerUp={(event) => {

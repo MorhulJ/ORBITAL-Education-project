@@ -84,6 +84,7 @@ function SandboxDetails({
         </span>
         <IconButton
           className="expand"
+          aria-expanded={open}
           title={open ? t.details.collapse : t.details.expand}
           onClick={() => setOpen(!open)}
         >
@@ -263,6 +264,7 @@ function ExploreDetails({
         </span>
         <IconButton
           className="expand"
+          aria-expanded={open}
           title={open ? t.details.collapse : t.details.expand}
           onClick={() => setOpen(!open)}
         >

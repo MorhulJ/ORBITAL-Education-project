@@ -28,7 +28,14 @@ export class Pilot {
     window.addEventListener(
       'keydown',
       (e) => {
-        if (!sim.flight || e.ctrlKey || e.altKey || e.metaKey || e.target instanceof HTMLInputElement)
+        if (
+          !sim.flight ||
+          document.querySelector('dialog[open]') ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey ||
+          e.target instanceof HTMLInputElement
+        )
           return
         const k = e.key.toLowerCase()
         if (['w', 'a', 's', 'd', 'q', 'e', 'shift'].includes(k)) {
