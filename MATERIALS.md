@@ -11,7 +11,13 @@ light helps distinguish very distant planets against the sky.
 
 ## Texture budget
 
-Only the selected world, or the largest nearby apparent disk during free
+[S0-07 measurements and reproduction steps](docs/s0-07/README.md) cover the
+economy budget, local decoder, KTX2 color maps, image fallbacks and Pages paths.
+Low uses the economy set. The sky uses 2K on Low, 4K on Medium and High,
+and the original 8K panorama on Ultra. Minor bodies load their own small
+maps only on selection or close approach.
+
+Among the ten original worlds, only the selected world, or the largest nearby apparent disk during free
 flight, requests a detailed texture set. The persistent overview set is
 decoded to 1,024 pixels wide. Each layer retains a small procedural fallback
 until its local file succeeds. Focus changes cancel outstanding requests and
@@ -60,5 +66,5 @@ requires roughly 171 MiB. High is the more economical choice on shared GPUs.
   This is artistic solar activity. It provides no live observations,
   weather forecasts, spectral measurements or plasma physics.
 
-Source credits and licenses are in [public/textures/credits.txt](public/textures/credits.txt).
+Source credits and licenses are in [client/public/textures/credits.txt](client/public/textures/credits.txt).
 See [ASTRONOMY.md](ASTRONOMY.md) for orbital assumptions and the added objects.

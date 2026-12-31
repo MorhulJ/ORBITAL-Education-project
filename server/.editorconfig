@@ -1,0 +1,38 @@
+root = true
+
+[*.cs]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
+# Warnings are errors in Directory.Build.props. Retain all SDK and package defaults.
+dotnet_diagnostic.CA2000.severity = warning
+dotnet_diagnostic.CA2016.severity = warning
+dotnet_diagnostic.S2068.severity = warning
+dotnet_diagnostic.S2930.severity = warning
+dotnet_diagnostic.S2931.severity = warning
+dotnet_diagnostic.S3776.severity = warning
+dotnet_diagnostic.S2077.severity = warning
+dotnet_diagnostic.MA0040.severity = warning
+dotnet_diagnostic.MA0042.severity = warning
+dotnet_diagnostic.RCS1033.severity = warning
+dotnet_diagnostic.RCS1163.severity = warning
+
+[**/{obj,bin}/**/*.cs]
+generated_code = true
+
+# xUnit's scheduler owns continuations (xUnit1030). Preserve the test context.
+[tests/Orbital.IntegrationTests/*.cs]
+# Private test fields follow existing lower camel case. Underscore preference stays advisory.
+resharper_inconsistent_naming_highlighting = suggestion
+dotnet_diagnostic.MA0004.severity = suggestion
+
+# String == on these test identifiers is already ordinal. Preserve assertion operands.
+[tests/{Orbital.ArchitectureTests/BoundaryTests,Orbital.IntegrationTests/PostgresTests}.cs]
+dotnet_diagnostic.MA0006.severity = suggestion
+
+# These fixtures compare fixed ASCII assembly/schema names using existing xUnit assertions.
+[tests/{Orbital.ArchitectureTests/BoundaryTests,Orbital.IntegrationTests/HostTests}.cs]
+dotnet_diagnostic.MA0002.severity = suggestion
+dotnet_diagnostic.S6608.severity = suggestion
