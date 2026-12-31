@@ -42,6 +42,7 @@ public sealed class HostTests : IClassFixture<WebApplicationFactory<Program>>
     public void ModulesRegisterScopedPostgresContextsWithPrivateSchemaAndHistory()
     {
         using var scope = factory.Services.CreateScope();
+        using var independent = factory.Services.CreateScope();
         var options = scope.ServiceProvider.GetServices<DbContextOptions>().ToArray();
         Assert.Equal(5, options.Length);
         var schemas = new List<string>();
@@ -50,7 +51,9 @@ public sealed class HostTests : IClassFixture<WebApplicationFactory<Program>>
             var type = option.ContextType;
             var db = (DbContext)scope.ServiceProvider.GetRequiredService(type);
             Assert.Same(db, scope.ServiceProvider.GetRequiredService(type));
+            Assert.NotSame(db, independent.ServiceProvider.GetRequiredService(type));
             Assert.False(type.IsVisible);
+            Assert.True(type.IsNotPublic);
             var owner = type.Assembly.GetName().Name!.Split('.').Last().ToLowerInvariant();
             Assert.Equal("Npgsql.EntityFrameworkCore.PostgreSQL", db.Database.ProviderName);
             Assert.Equal(owner, db.Model.GetDefaultSchema());

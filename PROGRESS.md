@@ -21,10 +21,13 @@
 | S0-10 | Local PostgreSQL isolation and restore verified on Yaroslav from `6692558`. | Server review and [human approvals](server/postgres/README.md#human-decisions-before-real-data) pending. |
 | S0-11 | [Stage 0.6 competition evidence](docs/s0-11/README.md) prepared on the current branch from `f62451e`. Submission BLOCKED. | Owners and school to confirm Ukrainian route, team and supervisor. Appoint evidence custodian and subject teacher, resolve rights and disclosure, review deliverables and authorize trials. |
 | S0-06 | [Accessible controls and responsive layouts](docs/S0-06.md) implemented locally on Yaroslav from `ac17b05`. | Independent review and physical phone, tablet and classroom checks pending. |
+| S0-13 | [Stage 0.7.1 backend remediation](docs/S0-12.md#7-s0-13-backend-follow-up) implemented locally on Yaroslav from `2cbd5ea`. | Independent review, hosted CI, ADRs 0009–0011 and operational approvals remain open. |
 
 **Work in progress.** Local Phase B handoff on Yaroslav, base `145b86b`. No other developer assignment recorded here. Add one row per active ID, owner and branch. Preserve concurrent entries. No automatic staging, commits, push, merge or deployment.
 
 ## Current verification
+
+- S0-13, 2026-12-31. Release build clean, 8/8 analyzer reports, 3/3 gate tests, 19/19 architecture (8 baseline), 5/5 integration, zero skips. Disposable PostgreSQL isolation, restore and TRX validation passed. InspectCode recorded 21 notes with zero warnings or errors. Production health and actionlint 1.7.12 passed. Disposable regressions rejected the imported edge, leaked type, singleton context and switched keys. [Evidence](docs/S0-12.md#7-s0-13-backend-follow-up). B10 acceptance, real migrations and contract operation tests remain outstanding.
 
 - S0-06, 2026-12-30. [Local evidence and reproduction](docs/S0-06.md) cover keyboard focus, touch, projector contrast and reduced motion. Clean install, formatting, type-aware lint, type check, 90 tests (87 before), no-DOM science compilation, four architecture tests and production bundle passed. Chrome emulation passed seven sizes. At 390 × 844, undersized non-marker overview controls fell from 18 to zero. Physical-device acceptance remains open.
 

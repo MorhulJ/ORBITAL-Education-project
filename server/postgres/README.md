@@ -47,6 +47,10 @@ The opt-in command executes the following procedure with the container's own too
 
 This is a same-cluster logical restore into an empty database. [pg_dump](https://www.postgresql.org/docs/16/app-pgdump.html) excludes cluster-wide roles. A clean-host recovery must recreate reviewed roles, memberships and login policy securely before [restoring](https://www.postgresql.org/docs/16/app-pgrestore.html). Restore only trusted archives. Verify deletion requests and backup expiry before reopening access. A new-host recovery, actual EF migrations, audio/file restoration, scheduled backups and recovery targets remain unverified.
 
+## S0-13 regression coverage
+
+The [host tests](../tests/Orbital.IntegrationTests/HostTests.cs) distinguish scoped contexts from singletons across independent scopes. The [configuration probe](../tests/Orbital.IntegrationTests/PostgresTests.cs) supplies five distinct synthetic settings without connecting. Only the opted-in restore test exercises live privileges. See the [backend verification record](../../docs/S0-12.md#7-s0-13-backend-follow-up) and [first migration checks](../../docs/ARCHITECTURE.md#host-and-modules). The current EF entity sets are empty. The SQL probes cannot establish that future migrations or mappings are isolated.
+
 ## Human decisions before real data
 
 Record the approver, decision, date and evidence for each item. These decisions remain open under [PLAN S0-10](../../PLAN.md) and [TZ §§11, 13–15](../../docs/TZ.md).
