@@ -6,6 +6,65 @@ import { bodyName } from '@/shared/i18n'
 import { useI18n } from '@/shared/i18n/context'
 import { isNarrow, useOrbitalRuntime } from '../model/runtime'
 
+// Track only chrome geometry. Marker motion and clock text must not trigger panel layout reads.
+function watchPanels(world: World, overlay: HTMLElement) {
+  const root = overlay.closest('main')!
+  const selector = 'header,.glass,#camera-tools,[popover]'
+  const panels = new Set<Element>()
+  function measure() {
+    const origin = overlay.getBoundingClientRect()
+    world.panelBounds = Array.from(panels, (el) => el.getBoundingClientRect())
+      .filter((r) => r.width && r.height)
+      .map((r) => new DOMRect(r.x - origin.x, r.y - origin.y, r.width, r.height))
+  }
+  const sizes = new ResizeObserver(measure)
+  sizes.observe(root)
+  function sync() {
+    for (const el of panels)
+      if (!root.contains(el) || !el.matches(selector)) {
+        sizes.unobserve(el)
+        panels.delete(el)
+      }
+    for (const el of root.querySelectorAll(selector))
+      if (!panels.has(el)) {
+        panels.add(el)
+        sizes.observe(el)
+      }
+    measure()
+  }
+  const changes = new MutationObserver((records) => {
+    if (
+      records.some((record) => {
+        if (overlay.contains(record.target)) return false
+        if (record.type === 'attributes')
+          return (
+            record.target === root || (record.target instanceof Element && panels.has(record.target))
+          )
+        return [...record.addedNodes, ...record.removedNodes].some(
+          (node) => node instanceof Element && (node.matches(selector) || node.querySelector(selector)),
+        )
+      })
+    )
+      sync()
+  })
+  changes.observe(root, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ['class', 'data-projector', 'hidden', 'popover'],
+  })
+  root.addEventListener('animationend', measure, true)
+  root.addEventListener('transitionend', measure, true)
+  root.addEventListener('toggle', measure, true)
+  sync()
+  return () => {
+    changes.disconnect()
+    sizes.disconnect()
+    root.removeEventListener('animationend', measure, true)
+    root.removeEventListener('transitionend', measure, true)
+    root.removeEventListener('toggle', measure, true)
+  }
+}
+
 /** Mounts the single WebGL canvas and simulation frame loop independently of active routes. */
 export function SceneHost() {
   const runtime = useOrbitalRuntime()
@@ -28,6 +87,7 @@ export function SceneHost() {
         manual: () => callbackRef.current.stopTour(),
         fail: () => setError(true),
       })
+      const stopWatching = watchPanels(instance, overlayRef.current!)
       instance.rig.sidebar = !isNarrow()
       worldRef.current = instance
       const mq = matchMedia('(max-width:879px)')
@@ -35,6 +95,7 @@ export function SceneHost() {
       mq.addEventListener('change', resize)
       return () => {
         mq.removeEventListener('change', resize)
+        stopWatching()
         instance.dispose()
         worldRef.current = null
       }

@@ -57,6 +57,9 @@ jobs:
           test -s dist/sky.jpg
           test -s dist/textures/earth.jpg
           test -s dist/textures/credits.txt
+          cmp ../LICENSE dist/LICENSE.txt
+          test -s dist/THIRD-PARTY-NOTICES.txt
+          grep -Fq 'Basis Universal 1.50' dist/THIRD-PARTY-NOTICES.txt
           test -s dist/minor/titan-map.png
           test -s dist/404.html
           test -s dist/economy/earth.ktx2

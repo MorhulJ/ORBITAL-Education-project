@@ -22,10 +22,13 @@
 | S0-11 | [Stage 0.6 competition evidence](docs/s0-11/README.md) prepared on the current branch from `f62451e`. Submission BLOCKED. | Owners and school to confirm Ukrainian route, team and supervisor. Appoint evidence custodian and subject teacher, resolve rights and disclosure, review deliverables and authorize trials. |
 | S0-06 | [Accessible controls and responsive layouts](docs/S0-06.md) implemented locally on Yaroslav from `ac17b05`. | Independent review and physical phone, tablet and classroom checks pending. |
 | S0-13 | [Stage 0.7.1 backend remediation](docs/S0-12.md#7-s0-13-backend-follow-up) implemented locally on Yaroslav from `2cbd5ea`. | Independent review, hosted CI, ADRs 0009–0011 and operational approvals remain open. |
+| S0-14 | [Stage 0.7.2 local remediation](docs/S0-14.md) on Yaroslav from `6d11c26` with S0-13 committed. | Technical PASS WITH REMARKS. Human review, devices, hosted CI and Stage 0 decisions outstanding. |
 
 **Work in progress.** Local Phase B handoff on Yaroslav, base `145b86b`. No other developer assignment recorded here. Add one row per active ID, owner and branch. Preserve concurrent entries. No automatic staging, commits, push, merge or deployment.
 
 ## Current verification
+
+- S0-14, 2026-12-31. [Consolidated matrix and reproduction](docs/S0-14.md) cover S008-01–05 and the integration findings. Reproduced mixed-storage failure before fixing it. 97/97 client tests (90 baseline), 4/4 architecture, both browser suites, clean production build and notices passed. Median 20 Mbps usable time 2.070 s High, 1.852 s JPEG and 1.956 s Low. The full economy set measured 9,189,920 bytes. Unchanged server passed 19 architecture, 5 integration including PostgreSQL and 3 gate tests. InspectCode 21 notes and no warnings or errors. actionlint passed. Stage 0 and formal Stage 1 entry remain blocked.
 
 - S0-13, 2026-12-31. Release build clean, 8/8 analyzer reports, 3/3 gate tests, 19/19 architecture (8 baseline), 5/5 integration, zero skips. Disposable PostgreSQL isolation, restore and TRX validation passed. InspectCode recorded 21 notes with zero warnings or errors. Production health and actionlint 1.7.12 passed. Disposable regressions rejected the imported edge, leaked type, singleton context and switched keys. [Evidence](docs/S0-12.md#7-s0-13-backend-follow-up). B10 acceptance, real migrations and contract operation tests remain outstanding.
 

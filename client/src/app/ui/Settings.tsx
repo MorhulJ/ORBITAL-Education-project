@@ -112,6 +112,14 @@ export function SettingsPanel({
         >
           {t.settings.credits}
         </a>
+        <a
+          className="credit"
+          href={publicAssetUrl('THIRD-PARTY-NOTICES.txt')}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t.settings.notices}
+        </a>
       </section>
     </dialog>
   )

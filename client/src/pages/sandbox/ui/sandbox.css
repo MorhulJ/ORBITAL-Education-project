@@ -537,12 +537,26 @@
 }
 @media (max-height: 500px) and (max-width: 620px) {
   main .lab-editor {
-    overflow: auto;
     max-height: 64%;
+    height: 64%;
+    padding-block: 3px max(4px, env(safe-area-inset-bottom));
   }
   .lab-editor .lab-fields {
+    flex: 1;
+    scroll-padding-block: 4px;
+  }
+  .lab-editor .heading,
+  .lab-editor .actions {
     flex: none;
-    overflow: visible;
+    margin-block: 0;
+  }
+  .lab-editor .actions {
+    padding-top: 4px;
+  }
+  .lab-editor :is(.lab-warning, [role='alert']) {
+    max-height: 2.6em;
+    overflow: auto;
+    flex: none;
   }
 }
 
@@ -568,4 +582,19 @@ main[data-projector='true'] .lab-panel .choice {
 }
 main .lab-panel .lab-metrics dd {
   margin-left: auto;
+}
+.lab-panel .recovery {
+  display: grid;
+  gap: 8px;
+}
+.lab-panel .recovery button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.lab-panel .lab-chart .lab-caption {
+  flex-wrap: wrap;
+}
+.lab-panel .lab-saved .lab-restore span {
+  overflow-wrap: anywhere;
+  min-width: 0;
 }

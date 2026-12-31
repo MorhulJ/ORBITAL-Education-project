@@ -164,6 +164,7 @@ export const uk: Dictionary = {
     adaptiveResolution: 'Адаптивна роздільність',
     visualEffects: 'Візуальні ефекти',
     showFps: 'Показувати FPS',
+    notices: 'Ліцензії програм та шрифтів ↗',
     credits: 'Зображення та автори · Solar System Scope, NASA ↗',
   },
   shortcuts: {
@@ -264,6 +265,12 @@ export const uk: Dictionary = {
     importJson: 'Імпорт JSON',
     systemJsonAria: 'JSON системи',
     savedOnDevice: 'На цьому пристрої',
+    damaged: 'Пошкоджений запис №{index}',
+    brokenLibrary:
+      'Неможливо прочитати колекцію. Експортуйте оригінал перед скиданням. Скидання назавжди видалить усі локальні записи.',
+    rawExport: 'Завантажити оригінальні дані',
+    resetLibrary: 'Скинути пошкоджену колекцію',
+    storageChanged: 'Збережені системи змінилися. Відкрийте панель знову.',
     storageUnavailable: 'Локальне сховище недоступне. Використовуйте файли JSON.',
     noSavedSystems: 'Збережених систем поки немає.',
     restorePrefix: 'Відновити: {name}',

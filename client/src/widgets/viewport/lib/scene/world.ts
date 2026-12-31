@@ -43,6 +43,14 @@ export class World {
   private ratio = 0
   private w = 0
   private h = 0
+  panelBounds: readonly DOMRect[] = []
+  private readonly labelWidths = new WeakMap<Element, number>()
+  private readonly labelSizes = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const width = entry.borderBoxSize[0]?.inlineSize
+      if (width) this.labelWidths.set(entry.target, width / 2)
+    }
+  })
   private markers = new Map<string, Marker>()
   private labTargets = new Map<string, Target>()
   private current: Target[] = []
@@ -216,6 +224,7 @@ export class World {
     this.rig.targets = this.current
     for (const [id, m] of this.markers)
       if (!this.current.some((t) => t.id === id)) {
+        this.labelSizes.unobserve(m.el)
         m.el.remove()
         this.markers.delete(id)
       }
@@ -245,6 +254,7 @@ export class World {
         el.style.setProperty('--pin', t.color)
         el.addEventListener('click', () => this.hooks.pick(t.id))
         this.overlay.append(el)
+        this.labelSizes.observe(el)
         m = { el, x: 0, y: 0, r: 0, z: 0, visible: true }
         this.markers.set(t.id, m)
       }
@@ -277,7 +287,9 @@ export class World {
       let y = m.y + Math.max(4, m.r * (id === 'saturn' ? 1.28 : 1)) + 8
       const obj = !sim.inLab && bodies.find((b) => b.id === id)
       const small = obj && (obj.parent || obj.kind === 'Dwarf planet' || obj.kind === 'Comet')
-      const width = Math.max(22, 9 + m.el.textContent.length * (sim.settings.projector ? 5.5 : 4))
+      const width =
+        this.labelWidths.get(m.el) ??
+        Math.max(22, 9 + m.el.textContent.length * (sim.settings.projector ? 5.5 : 4))
       let visible =
         m.visible &&
         sim.settings.labels &&
@@ -313,7 +325,19 @@ export class World {
         if (occupied.some(([ox, oy, ow]) => Math.abs(ox - m.x) < width + ow && Math.abs(oy - y) < 44))
           visible = false
       }
-      m.el.hidden = !visible
+      // The 44px hit area begins 13px above the projected text anchor.
+      if (
+        visible &&
+        this.panelBounds.some(
+          (box) =>
+            m.x + width + 2 > box.left &&
+            m.x - width - 2 < box.right &&
+            y + 33 > box.top &&
+            y - 15 < box.bottom,
+        )
+      )
+        visible = false
+      if (m.el.hidden !== !visible) m.el.hidden = !visible
       if (!visible) continue
       occupied.push([m.x, y, width])
       m.el.classList.toggle('highlight', active)
@@ -374,6 +398,7 @@ export class World {
     T.DefaultLoadingManager.onProgress = () => {}
     cancelAnimationFrame(this.frameId)
     this.signal.abort()
+    this.labelSizes.disconnect()
     this.overlay.replaceChildren()
     this.rig.dispose()
     this.sky.dispose()

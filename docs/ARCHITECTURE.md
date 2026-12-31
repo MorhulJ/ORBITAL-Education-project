@@ -69,6 +69,9 @@ The [client](../client/src) now follows page-first Feature-Sliced Design. See [0
 - An entity owns one Simulation and its typed UI commands. React observes cached channel snapshots through the entity's separate React entry. The provider publishes the existing World handle on readiness. Frame-rate vectors stay outside React. Selection, camera tools and the editor use existing accessors and commands. There is no second simulation clock.
 - Cross-layer imports use explicit `@/` public entry points. Independent slices cannot import each other on the same layer. Shared holds pure physics, astronomy, UI primitives, localized dictionaries and asset paths. Each scientific library is self-contained and compiles without DOM. Camera and renderer code cannot import React or learning features. The offline artwork generator lives in client/tools.
 - Preserve Intl formatting, language preference, the `orbital.systems.v1` local store and snapshot v1. An origin change still requires explicit export and import.
+- The [Sandbox library](../client/src/pages/sandbox/model/savedSystems.ts) owns collection parsing, record boundaries and conditional writes. Shared physics validates individual v1 snapshots and never sees browser storage. Invalid records retain their original JSON for download. The panel requires a second action to delete a record or reset a malformed document. It rejects a changed source before writing. This comparison cannot make concurrent tabs transactional.
+- Generate translated draft names only on creation, duplication and untouched type changes. Keep stored names intact. Shared i18n formats readings after measurement. Display text must never be parsed as numerical state.
+- SceneHost observes panel geometry on resize and interface changes. World caches marker widths, checks the projected hit areas against those rectangles and hides obstructed labels. The catalogue remains available. Measurements do not add a frame loop. Dispose observers and event listeners with the world.
 
 ### Scientific boundaries
 
@@ -91,6 +94,8 @@ Local bilingual facts, simple commands and sequential reviewed hints work withou
 Never transmit keys, identifying text, credentials, answer keys, private work, unrestricted scene names or database rows to models. If privacy cannot be assured, keep the request local. Do not enable providers until the responsible adult verifies eligibility for minors, school approval, retention, voice rights and applicable terms. Disable microphone by default. Limit approved AI history to at most 12 months and honor earlier erasure. No automatic tools, file access, raw HTML or arbitrary model code. See [API](API.md) for policy.
 
 ## Verification and release
+
+For each client build the [distribution plugin](../client/tools/notices.mjs) checks rendered module IDs and emits application and third-party notices. Review new runtime packages, fonts and embedded code before accepting a dependency change. See the [release inventory](s0-11/disclosure.md#stage-072-release-inventory) and [S0-14 evidence](S0-14.md).
 
 Node tests cover orbital math, RK4 comparisons, collisions, snapshots, previews, clocks and framing. Preserve the original test files. Use the commands in [AGENTS](../AGENTS.md) and [browser checks](PROMPTS.md#browser-acceptance). Add unit tests with the first domain behavior. CI requires the disposable database role and restore test. The [quality policy](adr/0011-quality-gates.md) and [verification report](S0-12.md) describe the additional checks. Production security, offline and load coverage remain subject to PLAN.
 

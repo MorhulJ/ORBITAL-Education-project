@@ -3,19 +3,26 @@ import { Download, Upload, Save, Trash2, FolderOpen } from 'lucide-react'
 import { STEP, measure, parseSnapshot, type ScenarioSnapshot, type Vec3 } from '@/shared/lib/physics'
 import type { Simulation } from '@/entities/simulation'
 import { useSimSelector, useSimSnapshot } from '@/entities/simulation/react'
-import { formatMessage, formatNumber, pluralize, translateError } from '@/shared/i18n'
+import {
+  LibraryChangedError,
+  readLibrary,
+  updateLibrary,
+  type Library,
+  type Change,
+} from '../model/savedSystems'
+import {
+  formatMessage,
+  formatNumber,
+  formatReading,
+  formatScientific,
+  pluralize,
+  translateError,
+} from '@/shared/i18n'
 import { useI18n } from '@/shared/i18n/context'
 import { Close, IconButton } from '@/shared/ui'
 import './sandbox.css'
 
 type Metric = 'kinetic' | 'potential' | 'energy'
-function scientific(n: number) {
-  return n === 0 ? '0' : n.toExponential(3).replace('e+', 'e')
-}
-function xyz(v: Vec3) {
-  return v.map((n) => (Math.abs(n) < 0.00001 ? '0' : Number(n.toPrecision(4)))).join(', ')
-}
-
 function Science({ sim }: { sim: Simulation }) {
   const { locale, t } = useI18n()
   const { sandbox: s } = sim
@@ -26,6 +33,11 @@ function Science({ sim }: { sim: Simulation }) {
   const trails = useSimSelector(sim, 'settings', (st) => st.trails)
   const orbits = useSimSelector(sim, 'settings', (st) => st.orbits)
 
+  const scientific = (n: number) => formatScientific(locale, n)
+  const xyz = (v: Vec3) =>
+    v
+      .map((n) => (Math.abs(n) < 0.00001 ? '0' : formatReading(locale, n)))
+      .join(locale === 'uk' ? '; ' : ', ')
   const units: Record<Metric, string> = {
     kinetic: t.lab.kinetic,
     potential: t.lab.potential,
@@ -64,7 +76,7 @@ function Science({ sim }: { sim: Simulation }) {
           {s.bodies.length} {bodyLabel}
         </span>
         <span>
-          {formatMessage(t.lab.step, { step: Number((STEP / s.substeps).toPrecision(4)) })}{' '}
+          {formatMessage(t.lab.step, { step: formatReading(locale, STEP / s.substeps) })}{' '}
           {s.substeps > 1 ? '× ' + s.substeps : ''}
         </span>
       </div>
@@ -80,7 +92,11 @@ function Science({ sim }: { sim: Simulation }) {
         <div>
           <dt>{t.lab.energyDrift}</dt>
           <dd title={t.lab.driftTitle}>
-            {drift === null ? t.lab.undefined : drift === 0 ? '0%' : Number(drift.toPrecision(3)) + '%'}
+            {drift === null
+              ? t.lab.undefined
+              : drift === 0
+                ? '0%'
+                : formatReading(locale, drift, 3) + '%'}
           </dd>
         </div>
       </dl>
@@ -94,7 +110,7 @@ function Science({ sim }: { sim: Simulation }) {
       <div className="lab-chart">
         <div className="lab-caption">
           <span>
-            {high.toPrecision(6)} {t.units.j}
+            {formatScientific(locale, high, 6)} {t.units.j}
           </span>
           <span>
             {age ? formatMessage(t.lab.lastSeconds, { age: formatNumber(locale, age) }) : t.lab.start}
@@ -114,7 +130,7 @@ function Science({ sim }: { sim: Simulation }) {
         </svg>
         <div className="lab-caption">
           <span>
-            {low.toPrecision(6)} {t.units.j}
+            {formatScientific(locale, low, 6)} {t.units.j}
           </span>
           <span>{paused ? t.lab.paused : t.lab.now}</span>
         </div>
@@ -161,41 +177,40 @@ function Science({ sim }: { sim: Simulation }) {
   )
 }
 
-const STORE = 'orbital.systems.v1'
-function readSaved(): ScenarioSnapshot[] {
-  const data: unknown = JSON.parse(localStorage.getItem(STORE) ?? '[]')
-  if (!Array.isArray(data)) throw new Error('Cannot read the saved systems.')
-  return data.map(parseSnapshot)
-}
 function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => void }) {
   const { locale, t } = useI18n()
   const [name, setName] = useState(sim.sandbox.scenarioName)
   const file = useRef<HTMLInputElement>(null)
-  const [saved, setSaved] = useState<ScenarioSnapshot[] | null>(() => {
+  const [saved, setSaved] = useState<Library | null>(() => {
     try {
-      return readSaved()
+      return readLibrary(localStorage)
     } catch {
       return null
     }
   })
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [remove, setRemove] = useState('')
+  const [remove, setRemove] = useState<number | null>(null)
   function run(action: () => void) {
     setMessage('')
     setError('')
-    setRemove('')
+    setRemove(null)
     try {
       action()
     } catch (e) {
       setError(
-        e instanceof SyntaxError ? t.lab.invalidJson : translateError(locale, (e as Error).message),
+        e instanceof DOMException
+          ? t.lab.storageUnavailable
+          : e instanceof SyntaxError
+            ? t.lab.invalidJson
+            : e instanceof LibraryChangedError
+              ? t.lab.storageChanged
+              : translateError(locale, (e as Error).message),
       )
     }
   }
-  function save(all: ScenarioSnapshot[]) {
-    localStorage.setItem(STORE, JSON.stringify(all))
-    setSaved(all)
+  function save(change: Change) {
+    if (saved) setSaved(updateLibrary(localStorage, saved, change))
   }
   function restore(record: ScenarioSnapshot) {
     sim.restoreScenario(record)
@@ -204,12 +219,13 @@ function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => voi
   }
   function exportFile() {
     const data = sim.sandbox.snapshot(name)
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-    )
+    download(JSON.stringify(data, null, 2), data.name.replace(/[^\w-]+/g, '-') + '.orbital.json')
+  }
+  function download(raw: string, filename: string) {
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = data.name.replace(/[^\w-]+/g, '-') + '.orbital.json'
+    a.download = filename
     a.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 2000)
   }
@@ -221,8 +237,7 @@ function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => voi
           e.preventDefault()
           run(() => {
             const data = sim.sandbox.snapshot(name)
-            const all = readSaved().filter((d) => d.name !== data.name)
-            save([data, ...all])
+            save({ save: data })
             setMessage(t.lab.savedToast)
           })
         }}
@@ -241,9 +256,11 @@ function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => voi
             />
           </label>
         </div>
-        <button className="primary wide" disabled={!saved}>
+        <button className="primary wide" disabled={!saved || saved.malformed}>
           <Save size={16} />
-          {saved?.some((r) => r.name === name.trim()) ? t.lab.replaceSaved : t.lab.saveLocally}
+          {saved?.entries.some((r) => r.system?.name === name.trim())
+            ? t.lab.replaceSaved
+            : t.lab.saveLocally}
         </button>
       </form>
       <div className="lab-suggestions">
@@ -283,41 +300,70 @@ function Files({ sim, loaded }: { sim: Simulation; loaded: (name: string) => voi
       <h3>{t.lab.savedOnDevice}</h3>
       {!saved ? (
         <p className="note">{t.lab.storageUnavailable}</p>
-      ) : !saved.length ? (
+      ) : saved.malformed ? (
+        <div className="recovery">
+          <p role="alert">{t.lab.brokenLibrary}</p>
+          <button
+            className="secondary"
+            onClick={() => download(saved.source ?? '', 'orbital-original.txt')}
+          >
+            {t.lab.rawExport}
+          </button>
+          <button
+            className="secondary"
+            onClick={() => (remove === -1 ? run(() => save({ reset: true })) : setRemove(-1))}
+          >
+            {remove === -1 ? t.lab.confirmDelete : t.lab.resetLibrary}
+          </button>
+        </div>
+      ) : !saved.entries.length ? (
         <p className="empty">{t.lab.noSavedSystems}</p>
       ) : (
-        saved.map((r) => (
-          <div className="lab-saved" key={r.name}>
-            <button
-              className="lab-restore"
-              title={formatMessage(t.lab.restorePrefix, { name: r.name })}
-              onClick={() => run(() => restore(r))}
-            >
-              <FolderOpen size={16} />
-              <span>
-                {r.name}
-                <small>
-                  {r.bodies.length} {pluralize(locale, r.bodies.length, t.plurals.body)}
-                </small>
-              </span>
-            </button>
-            {remove === r.name ? (
-              <button
-                className="remove"
-                onClick={() => run(() => save(readSaved().filter((s) => s.name !== r.name)))}
-              >
-                {t.lab.confirmDelete}
-              </button>
-            ) : (
-              <IconButton
-                title={formatMessage(t.lab.deletePrefix, { name: r.name })}
-                onClick={() => setRemove(r.name)}
-              >
-                <Trash2 size={16} />
-              </IconButton>
-            )}
-          </div>
-        ))
+        saved.entries.map(({ system: r, raw }, index) => {
+          const damaged = formatMessage(t.lab.damaged, { index: index + 1 })
+          return (
+            <div className="lab-saved" key={index}>
+              {!r ? (
+                <button
+                  className="lab-restore"
+                  onClick={() => download(raw, 'orbital-record-' + (index + 1) + '.json')}
+                >
+                  <Download size={16} />
+                  <span>
+                    {damaged}
+                    <small>{t.lab.rawExport}</small>
+                  </span>
+                </button>
+              ) : (
+                <button
+                  className="lab-restore"
+                  title={formatMessage(t.lab.restorePrefix, { name: r.name })}
+                  onClick={() => run(() => restore(r))}
+                >
+                  <FolderOpen size={16} />
+                  <span>
+                    {r.name}
+                    <small>
+                      {r.bodies.length} {pluralize(locale, r.bodies.length, t.plurals.body)}
+                    </small>
+                  </span>
+                </button>
+              )}
+              {remove === index ? (
+                <button className="remove" onClick={() => run(() => save({ remove: index }))}>
+                  {t.lab.confirmDelete}
+                </button>
+              ) : (
+                <IconButton
+                  title={formatMessage(t.lab.deletePrefix, { name: r?.name ?? damaged })}
+                  onClick={() => setRemove(index)}
+                >
+                  <Trash2 size={16} />
+                </IconButton>
+              )}
+            </div>
+          )
+        })
       )}
     </>
   )

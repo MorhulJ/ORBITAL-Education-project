@@ -163,6 +163,7 @@ export const en: Dictionary = {
     adaptiveResolution: 'Adaptive resolution',
     visualEffects: 'Visual effects',
     showFps: 'Show frame rate',
+    notices: 'Software and font licenses ↗',
     credits: 'Imagery and credits · Solar System Scope, NASA ↗',
   },
   shortcuts: {
@@ -263,6 +264,12 @@ export const en: Dictionary = {
     importJson: 'Import JSON',
     systemJsonAria: 'System JSON',
     savedOnDevice: 'On this device',
+    damaged: 'Damaged record #{index}',
+    brokenLibrary:
+      'Unreadable collection. Export the original before resetting. Reset permanently removes all local records.',
+    rawExport: 'Download original data',
+    resetLibrary: 'Reset damaged collection',
+    storageChanged: 'Saved systems changed. Reopen this panel.',
     storageUnavailable: 'Local storage is unavailable. Use JSON files to keep your systems.',
     noSavedSystems: 'No saved systems yet.',
     restorePrefix: 'Restore {name}',

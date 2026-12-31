@@ -18,7 +18,7 @@ import type { Simulation } from '@/entities/simulation'
 import { type World, fitSpan, planePoint, velocityScale as arrowScale } from '@/widgets/viewport'
 import { Close } from '@/shared/ui'
 import { Placement } from './Placement'
-import { formatMessage, sandboxKindName, translateError } from '@/shared/i18n'
+import { formatMessage, formatNumber, sandboxKindName, translateError } from '@/shared/i18n'
 import { useI18n } from '@/shared/i18n/context'
 import './sandbox.css'
 
@@ -31,13 +31,23 @@ const kinds: Record<Kind, [number, number, string]> = {
 }
 
 type VectorKey = 'position' | 'velocity'
-function startDraft(sim: Simulation, sourceId?: string, duplicate?: boolean): Body {
+function startDraft(
+  sim: Simulation,
+  planet: string,
+  copy: string,
+  sourceId?: string,
+  duplicate?: boolean,
+): Body {
   const source = sim.sandbox.bodies.find((b) => b.id === sourceId)
-  if (!source) return suggestBody(sim.sandbox)
+  if (!source) {
+    const body = suggestBody(sim.sandbox)
+    body.name = planet + ' ' + body.id.slice(7)
+    return body
+  }
   const body = copyBody(source)
   if (duplicate) {
     body.id = suggestBody(sim.sandbox).id
-    body.name = body.name.slice(0, 27) + ' copy'
+    body.name = body.name.slice(0, limits.name - copy.length - 1) + ' ' + copy
     // Keep the copied velocity. Offset by more than two radii to avoid instant contact.
     body.position[2] += (body.position[2] > 0 ? -1 : 1) * (body.radius * 2 + 5)
   }
@@ -60,10 +70,18 @@ export function Editor({
   done: (id: string) => void
 }) {
   const { locale, t } = useI18n()
+  const fixed = (n: number, digits: number) =>
+    formatNumber(locale, n, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+      useGrouping: false,
+    })
   const sandbox = sim.sandbox
   const editing = !!sourceId && !duplicate
   const original = editing ? sandbox.bodies.find((b) => b.id === sourceId) : undefined
-  const [input, setDraft] = useState(() => startDraft(sim, sourceId, duplicate))
+  const [input, setDraft] = useState(() =>
+    startDraft(sim, t.editor.planetFallback, t.editor.copySuffix, sourceId, duplicate),
+  )
   const [named, setNamed] = useState(false)
   const [assisted, setAssisted] = useState(false)
   const launch = useMemo(() => {
@@ -226,7 +244,7 @@ export function Editor({
             className="lab-live"
             title={tool === 'position' ? t.editor.distanceTitle : t.editor.speedTitle}
           >
-            {draft[tool].every(Number.isFinite) ? Math.hypot(...draft[tool]).toFixed(2) : '—'}{' '}
+            {draft[tool].every(Number.isFinite) ? fixed(Math.hypot(...draft[tool]), 2) : '—'}{' '}
             {tool === 'position' ? t.units.mm : t.units.kms}
           </span>
           <Close close={close} title={t.shortcuts.close} />
@@ -340,8 +358,8 @@ export function Editor({
                 {plan && Number.isFinite(plan.period) && (
                   <div className="launch-estimate">
                     {formatMessage(t.editor.launchEstimate, {
-                      hours: (plan.period / 3600).toFixed(1),
-                      speed: Math.hypot(...draft.velocity).toFixed(2),
+                      hours: fixed(plan.period / 3600, 1),
+                      speed: fixed(Math.hypot(...draft.velocity), 2),
                     })}
                   </div>
                 )}

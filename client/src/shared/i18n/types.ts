@@ -170,6 +170,7 @@ export interface Dictionary {
     readonly visualEffects: string
     readonly showFps: string
     readonly credits: string
+    readonly notices: string
   }
   readonly shortcuts: {
     readonly title: string
@@ -247,6 +248,11 @@ export interface Dictionary {
     readonly importJson: string
     readonly systemJsonAria: string
     readonly savedOnDevice: string
+    readonly damaged: string
+    readonly brokenLibrary: string
+    readonly rawExport: string
+    readonly resetLibrary: string
+    readonly storageChanged: string
     readonly storageUnavailable: string
     readonly noSavedSystems: string
     readonly restorePrefix: string

@@ -36,6 +36,7 @@
 | S0-10 | server | Persistence readiness §§11,13–15 | B05 | Agree ownership, retention and hosting. In disposable PostgreSQL test separate roles, denied foreign reads and restore procedure before business migrations. |
 | S0-11 | docs | Competition readiness §§14,17,19 | B02 | Confirm dates, eligibility, disclosure requirements, evidence custody and subject reviewer with team. Record unresolved items. |
 | S0-13 | server + CI · Stage 0.7.1 | Backend architecture hardening and infrastructure remediation §§11.3,14.2 | B05, B08, S0-10, S0-12 | Implemented locally, independent review pending. Enforce evaluated Debug/Release references, registration-only exports, scoped contexts and key ownership. Demonstrate rejected regressions, isolated PostgreSQL restore and mandatory non-incremental CI gates. Document migration and contract checks deferred until real use cases. |
+| S0-14 | client + release · Stage 0.7.2 | Frontend remediation and final Stage 0 technical acceptance §§10,12,14,15 | S0-06–08, S0-12, S0-13 | Implemented and verified locally. Independent review and physical acceptance pending. Verify mixed and malformed v1 recovery, unobscured markers, bilingual readings and names, landscape editing, notices in Pages output, performance, integrated gates and a consolidated acceptance matrix. |
 
 S0-01 and S0-02 can start independently. The server owner can assess S0-09 and S0-10 in parallel with client work. Coordinate changes to shared files first.
 
