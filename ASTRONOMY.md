@@ -33,6 +33,18 @@ The 1800–2050 model keeps a fixed tilt relative to the J2000 ecliptic and omit
 
 A J2000 spot check in both scales compared each surface's transformed +Y with the spin direction from the same NAIF kernel. The comparison converted equatorial pole angles into the JPL ecliptic frame, reversed the spin direction for retrograde Venus and Uranus and included the dominant periodic terms for Mars and Neptune. Approximate angular differences were Mercury 7°, Venus 2°, Earth below 0.01°, Mars 52°, Jupiter 3°, Saturn 38°, Uranus 101° and Neptune 53°. These compare full directions, not just tilt magnitudes. The seven non-Earth orientations remain illustrative and should not be used to infer dated seasons.
 
+## Scientific scope for lesson authors
+
+Use this evidence boundary for S0-14. Independent subject-teacher review remains pending.
+
+| Quantity | Supported use | Limit |
+|---|---|---|
+| Earth pole and signed solar declination | Compare signs, equinoxes and solstices at the four **By date** instants above in either scale. The [tests](client/tests/seasons.test.ts) cover pole samples and the rendered axis. | Keep the 0.1° event tolerance and 0.01° reference-pole tolerance distinct. Do not extrapolate to local sunrise or longitude. |
+| Heliocentric positions and orbital periods | Explain orbital trends using model data in stated units. Use the approximate 1800–2050 model only within its interval. | No precision ephemerides. Default phase, small-body alignments, non-Earth pole directions and dated non-Earth seasons are illustrative. Never grade from apparent screen distances, colors or icon sizes. |
+| Sandbox position, velocity, mass, energy and momentum | Compare isolated synthetic runs, circular speed and short-term conservation with stated numerical tolerances. Use measured values and SI diagnostics from the model, retaining original units for inputs. | [Numerical limits](PRECISION.md) include four-second ticks, up to 128 subdivisions, finite separation regularization, inelastic merges and chaotic sensitivity. Merge losses, illustrative radii and finite previews invalidate some comparisons. |
+
+Before a quantity becomes a graded answer, specify its model, frame, units, initial state, time interval, independent reference and error tolerance. Require a regression fixture and subject-teacher review. A visual demonstration alone cannot establish an answer key.
+
 ## Catalogue sources
 
 | Quantity | Reference and convention |

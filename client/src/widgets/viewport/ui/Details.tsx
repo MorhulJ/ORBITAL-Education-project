@@ -142,7 +142,10 @@ function SandboxDetails({
               <tr key={axis}>
                 <th scope="row">{axis}</th>
                 {[obj.position[i], obj.velocity[i]].map((n, j) => (
-                  <td key={j} title={String(n)}>
+                  <td
+                    key={j}
+                    title={formatNumber(locale, n, { maximumSignificantDigits: 17, useGrouping: false })}
+                  >
                     {Math.abs(n) < 0.00005 ? '0' : fmt(n, 4)}
                   </td>
                 ))}

@@ -82,6 +82,27 @@ export function formatNumber(locale: Locale, value: number, options?: Intl.Numbe
   return value.toLocaleString(intlTags[locale], options)
 }
 
+export function formatScientific(locale: Locale, value: number, digits = 4): string {
+  if (!Number.isFinite(value)) return '—'
+  if (value === 0) return '0'
+  const [fraction, exponent] = value.toExponential(digits - 1).split('e')
+  const power = String(Number(exponent)).replace(/[-0-9]/g, (char) =>
+    char === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(char)],
+  )
+  const mantissa = formatNumber(locale, Number(fraction), {
+    minimumFractionDigits: digits - 1,
+    maximumFractionDigits: digits - 1,
+  })
+  return mantissa + ' × 10' + power
+}
+
+export function formatReading(locale: Locale, value: number, digits = 4): string {
+  if (!Number.isFinite(value)) return '—'
+  return value.toPrecision(digits).includes('e')
+    ? formatScientific(locale, value, digits)
+    : formatNumber(locale, value, { maximumSignificantDigits: digits })
+}
+
 const utcDateFormatCache = new Map<Locale, Intl.DateTimeFormat>()
 export function formatUtcDate(locale: Locale, ms: number): string {
   let fmt = utcDateFormatCache.get(locale)

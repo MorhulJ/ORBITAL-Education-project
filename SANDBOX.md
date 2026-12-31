@@ -46,6 +46,12 @@ Both suggestions use the Newtonian relative speed for the chosen pair. They incl
 
 The version 1 JSON object has `version`, `name` and `bodies` fields. Positions and velocities are three-number arrays in X, Y, Z order. Imported files are limited to 100 kB. Save the current configuration before restoring another one if you want to keep it.
 
+### Recover a local experiment
+
+In **Saved systems**, a damaged row has a record number and a download action. Save the original text before editing it outside ORBITAL. Other records remain available. Restore an intact experiment, or import a repaired single v1 system with the ordinary JSON importer. Importing loads the simulation. Save a new copy under a distinct name before confirming deletion of the damaged row.
+
+If the entire collection is unreadable, download the original document. It may contain several systems. Keep it privately and recover individual v1 objects from a copy. Local writes stay locked until you explicitly confirm reset. Reset removes the entire local collection. JSON export of the running simulation remains available. If another tab changed a save, reopen the panel before retrying.
+
 ## Body parameters
 
 Each system supports **16 bodies**, including the preset bodies. Choose a color and a name of 1–32 characters. The XZ plane is horizontal and Y points up. One megametre (Mm) equals 1,000 km. Radii and positions share the same scale.

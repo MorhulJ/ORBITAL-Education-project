@@ -57,6 +57,9 @@ jobs:
           test -s dist/sky.jpg
           test -s dist/textures/earth.jpg
           test -s dist/textures/credits.txt
+          cmp ../LICENSE dist/LICENSE.txt
+          test -s dist/THIRD-PARTY-NOTICES.txt
+          grep -Fq 'Basis Universal 1.50' dist/THIRD-PARTY-NOTICES.txt
           test -s dist/minor/titan-map.png
           test -s dist/404.html
           test -s dist/economy/earth.ktx2
@@ -91,7 +94,7 @@ jobs:
             11.0.x
       - run: dotnet tool restore
       - run: dotnet restore Orbital.sln
-      - run: dotnet build Orbital.sln -c Release --no-restore -p:OrbitalReports=true
+      - run: dotnet build Orbital.sln -c Release --no-restore --no-incremental -p:OrbitalReports=true
       - run: node quality/coverage.mjs
       - run: node --test quality/gates.test.mjs
       - run: dotnet test Orbital.sln -c Release --no-build --logger "trx;LogFileName=quality.trx"

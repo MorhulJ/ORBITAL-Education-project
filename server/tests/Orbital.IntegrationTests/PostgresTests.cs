@@ -36,22 +36,31 @@ public sealed class PostgresTests(ITestOutputHelper output)
     [Fact]
     public void EachContextUsesItsOwnConfigurationAndScope()
     {
+        static string Probe(string module) => $"Host=127.0.0.1;Database=probe_{module};Application Name=check_{module}";
+
         using var root = new WebApplicationFactory<Program>();
         using var host = root.WithWebHostBuilder(builder =>
         {
             foreach (var module in Modules)
-                builder.UseSetting($"ConnectionStrings:{module}", $"Host=127.0.0.1;Database=probe_{module}");
+                builder.UseSetting($"ConnectionStrings:{module}", Probe(module));
         });
         using var first = host.Services.CreateScope();
         using var second = host.Services.CreateScope();
         var options = first.ServiceProvider.GetServices<DbContextOptions>().ToArray();
+        Assert.Equal(Modules.Length, options.Length);
         foreach (var module in Modules)
         {
             var type = options.Single(o => o.ContextType.Assembly.GetName().Name == $"Orbital.{module}").ContextType;
             var db = (DbContext)first.ServiceProvider.GetRequiredService(type);
             Assert.Same(db, first.ServiceProvider.GetRequiredService(type));
-            Assert.NotSame(db, second.ServiceProvider.GetRequiredService(type));
+            var other = (DbContext)second.ServiceProvider.GetRequiredService(type);
+            Assert.NotSame(db, other);
             Assert.True(db.Database.GetDbConnection().Database == $"probe_{module}", $"Wrong key for {module}");
+            foreach (var context in new[] { db, other })
+            {
+                Assert.True(string.Equals(Probe(module), context.Database.GetConnectionString(), StringComparison.Ordinal),
+                    $"Wrong connection settings for {module}");
+            }
         }
     }
 
