@@ -2,7 +2,7 @@
 
 [Requirements](TZ.md) · [Plan](../PLAN.md) · [Status](../PROGRESS.md) · [HTTP contracts](API.md) · [Decisions](adr/)
 
-The browser is the working product. The new API is a separately runnable foundation. It has no school records, migrations or connected providers. Sections marked **target** define approved direction for future work. Approval of architecture does not change TZ.
+The browser is the working product. The new API is a separately runnable foundation. It includes [local Identity](STAGE-1.1.md) and its first migration. No real school records or connected providers. Sections marked **target** define approved direction for future work. Approval of architecture does not change TZ.
 
 ## System context
 
@@ -28,7 +28,7 @@ flowchart LR
 
 One .NET 10 process composes five implementation assemblies. Each exposes a public registration method and an internal EF Core context. Npgsql uses an owner-specific connection configuration, default schema and migration history table. No secrets or database needed for liveness. Infrastructure lives in each module's Infrastructure/Persistence. Future features live under Features/UseCase with a focused endpoint, request/response, validation and handler. Keep related small functions together. Extract domain invariants when reused. Do not add empty contract or SharedKernel projects.
 
-| Owner | Schema | Future data, behavior and public operations |
+| Owner | Schema | Ownership and intended operations |
 |---|---|---|
 | Identity | identity | Identity users, credentials, roles, session lifecycle, recovery. Host-facing account and session operations. |
 | Classrooms | classrooms | Classes, memberships, code windows, roster import and policy. ClassAccess, GuidePolicy and enrollment operations. |
@@ -54,9 +54,11 @@ Use direct contract queries for immediate decisions. Coordinate joins, teacher d
 
 [SDK evaluation](../server/tests/Orbital.ArchitectureTests/ProjectEvaluation.cs) inspects Debug and Release `ProjectReference` items after props, targets and conditions, including unused references. MSBuild's full paths must match inventoried projects, with Windows case folding and ordinal comparison on Linux. Literal direct declarations also retain their original check. Items created only during target execution fall outside this evaluation. Review custom build targets and extend the configuration matrix before introducing new target frameworks or configurations.
 
-Host tests verify the five internal contexts, scoped lifetimes, distinct connection settings, provider, default schema and migration history. The [S0-10 disposable PostgreSQL check](../server/postgres/README.md) exercises runtime and migration privileges, denied foreign reads and writes, owner-only history fixtures and logical restore. Synthetic tables exercise database privileges independently of the currently empty EF models.
+Host tests verify the five internal contexts, scoped lifetimes, distinct connection settings, provider, default schema and migration history. The [S0-10 disposable PostgreSQL check](../server/postgres/README.md) exercises runtime and migration privileges, denied foreign reads and writes, owner-only history fixtures and logical restore. A separate [Identity lifecycle test](../server/tests/Orbital.IntegrationTests/IdentityDatabaseTests.cs) applies the real migration as its owner, tests the runtime login, denied access and restoration. Other owner models remain empty.
 
-**Deferred enforcement (B10-S04 and B10-S05).** Review real migrations and grants before business data. Obtain human approval for ownership, hosting, retention and recovery.
+**Stage 1.1.** [AddIdentityModule](../server/src/Modules/Identity/IdentityModule.cs) is still the only Identity export. Internal handlers register a framework route delegate at composition time. The host invokes delegates once, installs authentication, authorization, rate limits and mutation protection and describes the browser protocol in Development OpenAPI. No project reference exceptions, foreign queries, new contract assembly or service lookup in handlers. Unclassified endpoints are denied. Only explicit anonymous routes are public.
+
+**Continuing enforcement (B10-S04 and B10-S05).** Identity now has [mapping and migration checks](../server/tests/Orbital.IntegrationTests/IdentityPolicyTests.cs). Repeat them as each remaining owner gains a migration. Contract-operation checks await the first consumer. Obtain human approval for ownership, hosting, retention and recovery.
 
 - **Entity mappings.** At the first business migration per owner, require a nonempty expected set of relational mappings. Check each table, including owned, join and split mappings, and each migration operation and generated SQL for owner-only schemas, history and grants. Run the migration as its migration role, then repeat privilege and restore tests with real schema structure and synthetic data. Review raw SQL explicitly.
 - **Contract operations.** At first contract use, test members and call sites against the matrix above. Progress may use only ClassAccess and PublishedLessons. Guide may use only GuidePolicy and AssessmentContext. Add negative tests for other operations on an allowed assembly and for grading or answer data reaching Guide. Assembly references alone cannot prove these restrictions.

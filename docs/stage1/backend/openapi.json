@@ -1,0 +1,1946 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "ORBITAL Education • Stage 1 proposal only",
+    "version": "1.0.0-draft.1",
+    "description": "Offline design for joint review. No live business endpoints. See README.md for policy, workflow gates and scope."
+  },
+  "servers": [{"url":"https://orbital.invalid","description":"Reserved, non-routable example. Do not send requests."}],
+  "paths": {
+    "/api/auth/antiforgery": {
+      "get": {
+        "operationId": "antiforgery",
+        "x-access": "public",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Csrf"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "me",
+        "x-access": "session",
+        "security": [{"session":[]}],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Session"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "delete": {
+        "operationId": "deleteAccount",
+        "x-access": "adult",
+        "security": [{"session":[]}],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "responses": {
+          "202": {"description":"Accepted for processing"},
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "operationId": "register",
+        "x-access": "anonymous",
+        "security": [],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Register"}}}},
+        "responses": {
+          "202": {"description":"Accepted for processing"},
+          "400": {"$ref":"#/components/responses/E400"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/verify": {
+      "post": {
+        "operationId": "verify",
+        "x-access": "anonymous",
+        "security": [],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Verify"}}}},
+        "responses": {
+          "204": {"description":"No content"},
+          "400": {"$ref":"#/components/responses/E400"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login",
+        "x-access": "anonymous",
+        "security": [],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Login"}}}},
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Session"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "x-access": "session",
+        "security": [{"session":[]}],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "responses": {
+          "204": {"description":"No content"},
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/logout-all": {
+      "post": {
+        "operationId": "logoutAll",
+        "x-access": "session",
+        "security": [{"session":[]}],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "responses": {
+          "204": {"description":"No content"},
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/password-reset": {
+      "post": {
+        "operationId": "requestReset",
+        "x-access": "anonymous",
+        "security": [],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ResetRequest"}}}
+        },
+        "responses": {
+          "202": {"description":"Accepted for processing"},
+          "400": {"$ref":"#/components/responses/E400"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/password-reset/complete": {
+      "post": {
+        "operationId": "completeReset",
+        "x-access": "anonymous",
+        "security": [],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Reset"}}}},
+        "responses": {
+          "204": {"description":"No content"},
+          "400": {"$ref":"#/components/responses/E400"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/password": {
+      "post": {
+        "operationId": "changePassword",
+        "x-access": "session",
+        "security": [{"session":[]}],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ChangePassword"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Session"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/join": {
+      "post": {
+        "operationId": "join",
+        "x-access": "anonymous",
+        "security": [],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Join"}}}},
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Student"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/recovery-requests": {
+      "post": {
+        "operationId": "requestRecovery",
+        "x-access": "anonymous",
+        "security": [],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/RecoveryRequest"}}}
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted for processing",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Pairing"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/auth/recovery-requests/{requestId}/complete": {
+      "post": {
+        "operationId": "completeRecovery",
+        "x-access": "paired",
+        "security": [{"pairing":[]}],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/csrf"}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Action"}}}},
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Student"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes": {
+      "get": {
+        "operationId": "classes",
+        "x-access": "manager",
+        "security": [{"session":[]}],
+        "parameters": [{"$ref":"#/components/parameters/limit"},{"$ref":"#/components/parameters/cursor"}],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Classes"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "post": {
+        "operationId": "createClass",
+        "x-access": "manager",
+        "security": [{"session":[]}],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ClassCreate"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Location": {
+                "schema": {"type":"string","minLength":1,"maxLength":256},
+                "description": "API-relative URI of the created resource",
+                "required": true
+              },
+              "ETag": {
+                "schema": {"type":"string","minLength":1,"maxLength":128},
+                "description": "Quoted strong version for class edits",
+                "required": true
+              }
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Classroom"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes/{id}": {
+      "get": {
+        "operationId": "classroom",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "ETag": {
+                "schema": {"type":"string","minLength":1,"maxLength":128},
+                "description": "Quoted strong version for class edits",
+                "required": true
+              }
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Classroom"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "patch": {
+        "operationId": "renameClass",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/csrf"},
+          {"$ref":"#/components/parameters/etag"}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ClassEdit"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "ETag": {
+                "schema": {"type":"string","minLength":1,"maxLength":128},
+                "description": "Quoted strong version for class edits",
+                "required": true
+              }
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Classroom"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "delete": {
+        "operationId": "deleteClass",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/csrf"},
+          {"$ref":"#/components/parameters/etag"}
+        ],
+        "responses": {
+          "202": {"description":"Accepted for processing"},
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "412": {"$ref":"#/components/responses/E412"},
+          "428": {"$ref":"#/components/responses/E428"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes/{id}/code": {
+      "post": {
+        "operationId": "code",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/csrf"}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CodeChange"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CodeWindow"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes/{id}/students": {
+      "get": {
+        "operationId": "members",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/cursor"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Members"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes/{id}/students/{memberId}": {
+      "delete": {
+        "operationId": "removeMember",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/csrf"}
+        ],
+        "responses": {
+          "202": {"description":"Accepted for processing"},
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes/{id}/recovery-requests": {
+      "get": {
+        "operationId": "recoveries",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/cursor"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Recoveries"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes/{id}/recovery-requests/{requestId}/approve": {
+      "post": {
+        "operationId": "approveRecovery",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/csrf"}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Action"}}}},
+        "responses": {
+          "204": {"description":"No content"},
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes/{id}/students/{memberId}/password-reset": {
+      "post": {
+        "operationId": "resetStudent",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/csrf"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Temporary"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/lessons": {
+      "get": {
+        "operationId": "catalog",
+        "x-access": "public",
+        "security": [],
+        "parameters": [
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/cursor"},
+          {"$ref":"#/components/parameters/grade"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Catalog"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/lessons/{id}/versions/{versionId}": {
+      "get": {
+        "operationId": "publication",
+        "x-access": "public",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {
+            "name": "versionId",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Publication"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes/{id}/assignments": {
+      "get": {
+        "operationId": "classAssignments",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/cursor"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Assignments"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      },
+      "post": {
+        "operationId": "assign",
+        "x-access": "owner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/csrf"}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Assign"}}}},
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Location": {
+                "schema": {"type":"string","minLength":1,"maxLength":256},
+                "description": "API-relative URI of the created resource",
+                "required": true
+              }
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Assignment"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes/{id}/assignments/{assignmentId}": {
+      "get": {
+        "operationId": "assignment",
+        "x-access": "ownerOrMember",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Assignment"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/me/assignments": {
+      "get": {
+        "operationId": "myAssignments",
+        "x-access": "student",
+        "security": [{"session":[]}],
+        "parameters": [{"$ref":"#/components/parameters/limit"},{"$ref":"#/components/parameters/cursor"}],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/MyAssignments"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/attempts": {
+      "post": {
+        "operationId": "start",
+        "x-access": "learner",
+        "security": [{"session":[]}],
+        "parameters": [{"$ref":"#/components/parameters/csrf"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Start"}}}},
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Location": {
+                "schema": {"type":"string","minLength":1,"maxLength":256},
+                "description": "API-relative URI of the created resource",
+                "required": true
+              }
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Attempt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/attempts/{id}": {
+      "get": {
+        "operationId": "attempt",
+        "x-access": "self",
+        "security": [{"session":[]}],
+        "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Attempt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/attempts/{id}/answers": {
+      "post": {
+        "operationId": "answer",
+        "x-access": "self",
+        "security": [{"session":[]}],
+        "parameters": [
+          {"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},
+          {"$ref":"#/components/parameters/csrf"}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Answer"}}}},
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/AnswerReceipt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/attempts/{id}/hints": {
+      "post": {
+        "operationId": "openHint",
+        "x-access": "self",
+        "security": [{"session":[]}],
+        "parameters": [
+          {"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},
+          {"$ref":"#/components/parameters/csrf"}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Hint"}}}},
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/HintReceipt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/attempts/{id}/observations": {
+      "post": {
+        "operationId": "observe",
+        "x-access": "self",
+        "security": [{"session":[]}],
+        "parameters": [
+          {"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},
+          {"$ref":"#/components/parameters/csrf"}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Observation"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/EvidenceReceipt"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/attempts/{id}/submit": {
+      "post": {
+        "operationId": "submit",
+        "x-access": "self",
+        "security": [{"session":[]}],
+        "parameters": [
+          {"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},
+          {"$ref":"#/components/parameters/csrf"}
+        ],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Submit"}}}},
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Result"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "409": {"$ref":"#/components/responses/E409"},
+          "413": {"$ref":"#/components/responses/E413"},
+          "415": {"$ref":"#/components/responses/E415"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/me/results": {
+      "get": {
+        "operationId": "myResults",
+        "x-access": "student",
+        "security": [{"session":[]}],
+        "parameters": [
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/cursor"},
+          {"$ref":"#/components/parameters/assignmentId"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Results"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    },
+    "/api/classes/{id}/results": {
+      "get": {
+        "operationId": "gradebook",
+        "x-access": "teacherOwner",
+        "security": [{"session":[]}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+          },
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/cursor"},
+          {"$ref":"#/components/parameters/studentId"},
+          {"$ref":"#/components/parameters/assignmentId"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Gradebook"}}}
+          },
+          "400": {"$ref":"#/components/responses/E400"},
+          "401": {"$ref":"#/components/responses/E401"},
+          "403": {"$ref":"#/components/responses/E403"},
+          "404": {"$ref":"#/components/responses/E404"},
+          "429": {"$ref":"#/components/responses/E429"},
+          "500": {"$ref":"#/components/responses/E500"},
+          "503": {"$ref":"#/components/responses/E503"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {"type":"apiKey","in":"cookie","name":"__Host-Orbital.Session"},
+      "pairing": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-Orbital.Pairing",
+        "description": "Short-lived binding to the requesting browser. Approval and antiforgery required separately."
+      }
+    },
+    "parameters": {
+      "csrf": {
+        "name": "X-CSRF-TOKEN",
+        "in": "header",
+        "required": true,
+        "schema": {"type":"string","minLength":1,"maxLength":4096}
+      },
+      "etag": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {"type":"string","minLength":1,"maxLength":128}
+      },
+      "cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {"type":"string","minLength":1,"maxLength":512}
+      },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {"type":"integer","minimum":1,"maximum":50,"default":20}
+      },
+      "assignmentId": {
+        "name": "assignmentId",
+        "in": "query",
+        "required": false,
+        "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+      },
+      "studentId": {
+        "name": "studentId",
+        "in": "query",
+        "required": false,
+        "schema": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+      },
+      "grade": {"name":"grade","in":"query","required":false,"schema":{"type":"string","enum":["5"]}}
+    },
+    "responses": {
+      "E400": {
+        "description": "validation_failed, invalid_code, invalid_recovery, invalid_token",
+        "x-codes": ["validation_failed","invalid_code","invalid_recovery","invalid_token"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E401": {
+        "description": "session_required, session_expired, invalid_credentials",
+        "x-codes": ["session_required","session_expired","invalid_credentials"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}},
+        "headers": {
+          "WWW-Authenticate": {
+            "required": true,
+            "description": "Application session challenge. Never redirect API callers.",
+            "schema": {"type":"string","enum":["Session realm=\"orbital\""]}
+          }
+        }
+      },
+      "E403": {
+        "description": "forbidden, antiforgery_invalid, change_required, verification_required, reauth_required",
+        "x-codes": ["forbidden","antiforgery_invalid","change_required","verification_required","reauth_required"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E404": {
+        "description": "not_found",
+        "x-codes": ["not_found"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E409": {
+        "description": "name_unavailable, class_limit, class_full, operation_conflict, attempt_limit, already_answered, sequence_conflict, attempt_closed, hint_order, version_mismatch, recovery_pending, deletion_pending, owned_classes, session_active",
+        "x-codes": [
+          "name_unavailable",
+          "class_limit",
+          "class_full",
+          "operation_conflict",
+          "attempt_limit",
+          "already_answered",
+          "sequence_conflict",
+          "attempt_closed",
+          "hint_order",
+          "version_mismatch",
+          "recovery_pending",
+          "deletion_pending",
+          "owned_classes",
+          "session_active"
+        ],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E412": {
+        "description": "stale_version",
+        "x-codes": ["stale_version"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E413": {
+        "description": "payload_too_large",
+        "x-codes": ["payload_too_large"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E415": {
+        "description": "unsupported_media",
+        "x-codes": ["unsupported_media"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E428": {
+        "description": "precondition_required",
+        "x-codes": ["precondition_required"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E429": {
+        "description": "rate_limited",
+        "x-codes": ["rate_limited"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}},
+        "headers": {
+          "Retry-After": {
+            "schema": {"type":"integer","minimum":1,"maximum":86400},
+            "description": "Seconds until retry",
+            "required": true
+          }
+        }
+      },
+      "E500": {
+        "description": "unexpected",
+        "x-codes": ["unexpected"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      },
+      "E503": {
+        "description": "unavailable",
+        "x-codes": ["unavailable"],
+        "content": {"application/problem+json":{"schema":{"$ref":"#/components/schemas/Problem"}}}
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "format": "uri",
+            "pattern": "^urn:orbital:problem:[a-z_]+$"
+          },
+          "title": {"type":"string","minLength":1,"maxLength":120},
+          "status": {"type":"integer","minimum":400,"maximum":599},
+          "code": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "traceId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "fieldErrors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+              "minItems": 1,
+              "maxItems": 6
+            },
+            "properties": {},
+            "required": []
+          },
+          "retryAfterSeconds": {"type":"integer","minimum":1,"maximum":86400}
+        },
+        "required": ["type","title","status","code","traceId"]
+      },
+      "Csrf": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"requestToken":{"type":"string","minLength":1,"maxLength":4096}},
+        "required": ["requestToken"]
+      },
+      "Session": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+              "displayName": {"type":"string","minLength":1,"maxLength":40,"pattern":"\\S"},
+              "role": {"type":"string","enum":["student"]},
+              "classroomId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+              "mustChangePassword": {"type":"boolean"}
+            },
+            "required": ["id","displayName","role","classroomId","mustChangePassword"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+              "displayName": {"type":"string","minLength":1,"maxLength":40,"pattern":"\\S"},
+              "role": {"type":"string","enum":["teacher","admin"]}
+            },
+            "required": ["id","displayName","role"]
+          }
+        ]
+      },
+      "Student": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "displayName": {"type":"string","minLength":1,"maxLength":40,"pattern":"\\S"},
+          "role": {"type":"string","enum":["student"]},
+          "classroomId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "mustChangePassword": {"type":"boolean"}
+        },
+        "required": ["id","displayName","role","classroomId","mustChangePassword"]
+      },
+      "Register": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "email": {"type":"string","minLength":1,"maxLength":254,"format":"email"},
+          "password": {"type":"string","minLength":12,"maxLength":128,"writeOnly":true},
+          "displayName": {"type":"string","minLength":1,"maxLength":40,"pattern":"\\S"}
+        },
+        "required": ["email","password","displayName"]
+      },
+      "Login": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "email": {"type":"string","minLength":1,"maxLength":254,"format":"email"},
+              "password": {"type":"string","minLength":1,"maxLength":128,"writeOnly":true}
+            },
+            "required": ["email","password"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "username": {"type":"string","minLength":1,"maxLength":64},
+              "password": {"type":"string","minLength":1,"maxLength":128,"writeOnly":true}
+            },
+            "required": ["username","password"]
+          }
+        ]
+      },
+      "Verify": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"token":{"type":"string","minLength":1,"maxLength":2048,"writeOnly":true}},
+        "required": ["token"]
+      },
+      "ResetRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"email":{"type":"string","minLength":1,"maxLength":254,"format":"email"}},
+        "required": ["email"]
+      },
+      "Reset": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "token": {"type":"string","minLength":1,"maxLength":2048,"writeOnly":true},
+          "newPassword": {"type":"string","minLength":12,"maxLength":128,"writeOnly":true}
+        },
+        "required": ["token","newPassword"]
+      },
+      "ChangePassword": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "currentPassword": {"type":"string","minLength":1,"maxLength":128,"writeOnly":true},
+          "newPassword": {"type":"string","minLength":12,"maxLength":128,"writeOnly":true}
+        },
+        "required": ["currentPassword","newPassword"]
+      },
+      "Join": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","minLength":6,"maxLength":6,"pattern":"^[A-HJ-NP-Z2-9]{6}$"},
+          "firstName": {"type":"string","minLength":1,"maxLength":40,"pattern":"\\S"}
+        },
+        "required": ["code","firstName"]
+      },
+      "RecoveryRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type":"string","minLength":6,"maxLength":6,"pattern":"^[A-HJ-NP-Z2-9]{6}$"},
+          "firstName": {"type":"string","minLength":1,"maxLength":40,"pattern":"\\S"},
+          "operationId": {"type":"string","format":"uuid"}
+        },
+        "required": ["code","firstName","operationId"]
+      },
+      "Pairing": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "expiresAt": {"type":"string","format":"date-time","pattern":"Z$"},
+          "displayCode": {"type":"string","minLength":1,"maxLength":12}
+        },
+        "required": ["requestId","expiresAt","displayCode"]
+      },
+      "RecoveryItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "memberId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "requestId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "expiresAt": {"type":"string","format":"date-time","pattern":"Z$"},
+          "displayCode": {"type":"string","minLength":1,"maxLength":12}
+        },
+        "required": ["memberId","requestId","expiresAt","displayCode"]
+      },
+      "Recoveries": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/RecoveryItem"},"minItems":0,"maxItems":50},
+          "nextCursor": {"type":["string","null"],"minLength":1,"maxLength":512}
+        },
+        "required": ["items","nextCursor"]
+      },
+      "Action": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"operationId":{"type":"string","format":"uuid"}},
+        "required": ["operationId"]
+      },
+      "Classroom": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "title": {"type":"string","minLength":1,"maxLength":100,"pattern":"\\S"},
+          "memberCount": {"type":"integer","minimum":0,"maximum":40},
+          "entryClosesAt": {"type":["string","null"],"format":"date-time","pattern":"Z$"}
+        },
+        "required": ["id","title","memberCount","entryClosesAt"]
+      },
+      "Classes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Classroom"},"minItems":0,"maxItems":50},
+          "nextCursor": {"type":["string","null"],"minLength":1,"maxLength":512}
+        },
+        "required": ["items","nextCursor"]
+      },
+      "ClassCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {"type":"string","minLength":1,"maxLength":100,"pattern":"\\S"},
+          "operationId": {"type":"string","format":"uuid"}
+        },
+        "required": ["title","operationId"]
+      },
+      "ClassEdit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"title":{"type":"string","minLength":1,"maxLength":100,"pattern":"\\S"}},
+        "required": ["title"]
+      },
+      "CodeChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"operationId":{"type":"string","format":"uuid"},"open":{"type":"boolean"}},
+        "required": ["operationId","open"]
+      },
+      "CodeWindow": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "open": {"type":"boolean","enum":[true]},
+              "code": {"type":"string","minLength":6,"maxLength":6,"pattern":"^[A-HJ-NP-Z2-9]{6}$"},
+              "expiresAt": {"type":"string","format":"date-time","pattern":"Z$"}
+            },
+            "required": ["open","code","expiresAt"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {"open":{"type":"boolean","enum":[false]}},
+            "required": ["open"]
+          }
+        ]
+      },
+      "Member": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "studentId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "firstName": {"type":"string","minLength":1,"maxLength":40,"pattern":"\\S"},
+          "access": {"type":"string","enum":["code","issued"]}
+        },
+        "required": ["id","studentId","firstName","access"]
+      },
+      "Members": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Member"},"minItems":0,"maxItems":50},
+          "nextCursor": {"type":["string","null"],"minLength":1,"maxLength":512}
+        },
+        "required": ["items","nextCursor"]
+      },
+      "Temporary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "temporaryPassword": {"type":"string","minLength":1,"maxLength":128},
+          "expiresAt": {"type":"string","format":"date-time","pattern":"Z$"}
+        },
+        "required": ["temporaryPassword","expiresAt"]
+      },
+      "Text": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "uk": {"type":"string","minLength":1,"maxLength":1200},
+          "en": {"type":"string","minLength":1,"maxLength":1200}
+        },
+        "required": ["uk","en"]
+      },
+      "Step": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+              "text": {"$ref":"#/components/schemas/Text"},
+              "type": {"type":"string","enum":["story"]},
+              "view": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {"type":"string","enum":["explore"]},
+                  "body": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+                  "shot": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+                },
+                "required": ["mode","body","shot"]
+              }
+            },
+            "required": ["id","text","type","view"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+              "text": {"$ref":"#/components/schemas/Text"},
+              "type": {"type":"string","enum":["task"]},
+              "goal": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {"kind":{"type":"string","enum":["selectBody","setDate"]}},
+                "required": ["kind"]
+              },
+              "points": {"type":"integer","minimum":1,"maximum":100},
+              "hintCount": {"type":"integer","minimum":0,"maximum":3}
+            },
+            "required": ["id","text","type","goal","points","hintCount"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+              "text": {"$ref":"#/components/schemas/Text"},
+              "points": {"type":"integer","minimum":1,"maximum":100},
+              "hintCount": {"type":"integer","minimum":0,"maximum":3},
+              "type": {"type":"string","enum":["question"]},
+              "kind": {"type":"string","enum":["singleChoice","multiChoice"]},
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+                    "text": {"$ref":"#/components/schemas/Text"}
+                  },
+                  "required": ["id","text"]
+                },
+                "minItems": 2,
+                "maxItems": 8
+              }
+            },
+            "required": ["id","text","points","hintCount","type","kind","options"]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+              "text": {"$ref":"#/components/schemas/Text"},
+              "points": {"type":"integer","minimum":1,"maximum":100},
+              "hintCount": {"type":"integer","minimum":0,"maximum":3},
+              "type": {"type":"string","enum":["question"]},
+              "kind": {"type":"string","enum":["numeric"]},
+              "unit": {"type":"string","enum":["km","s","deg","count"]}
+            },
+            "required": ["id","text","points","hintCount","type","kind","unit"]
+          }
+        ]
+      },
+      "Lesson": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {"type":"integer","minimum":1,"maximum":1},
+          "title": {"$ref":"#/components/schemas/Text"},
+          "grade": {"type":"string","enum":["5"]},
+          "steps": {"type":"array","items":{"$ref":"#/components/schemas/Step"},"minItems":1,"maxItems":64}
+        },
+        "required": ["version","title","grade","steps"]
+      },
+      "Summary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lessonId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "versionId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "revision": {"type":"integer","minimum":1,"maximum":100000},
+          "grade": {"type":"string","enum":["5"]},
+          "title": {"$ref":"#/components/schemas/Text"}
+        },
+        "required": ["lessonId","versionId","revision","grade","title"]
+      },
+      "Catalog": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Summary"},"minItems":0,"maxItems":50},
+          "nextCursor": {"type":["string","null"],"minLength":1,"maxLength":512}
+        },
+        "required": ["items","nextCursor"]
+      },
+      "Publication": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lessonId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "versionId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "revision": {"type":"integer","minimum":1,"maximum":100000},
+          "lesson": {"$ref":"#/components/schemas/Lesson"}
+        },
+        "required": ["lessonId","versionId","revision","lesson"]
+      },
+      "Assign": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {"type":"string","format":"uuid"},
+          "versionId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "dueAt": {"type":["string","null"],"format":"date-time","pattern":"Z$"},
+          "attemptLimit": {"type":"string","enum":["single","unlimited"]}
+        },
+        "required": ["operationId","versionId","dueAt","attemptLimit"]
+      },
+      "Assignment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "classroomId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "versionId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "dueAt": {"type":["string","null"],"format":"date-time","pattern":"Z$"},
+          "attemptLimit": {"type":"string","enum":["single","unlimited"]},
+          "lessonId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+        },
+        "required": ["id","classroomId","versionId","dueAt","attemptLimit","lessonId"]
+      },
+      "Assignments": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Assignment"},"minItems":0,"maxItems":50},
+          "nextCursor": {"type":["string","null"],"minLength":1,"maxLength":512}
+        },
+        "required": ["items","nextCursor"]
+      },
+      "Start": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {"type":"string","format":"uuid"},
+          "attemptId": {"type":"string","format":"uuid"},
+          "assignmentId": {"type":["string","null"],"minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "versionId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+        },
+        "required": ["operationId","attemptId","assignmentId","versionId"]
+      },
+      "Attempt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type":"string","format":"uuid"},
+          "assignmentId": {"type":["string","null"],"minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "versionId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "status": {"type":"string","enum":["active","submitted"]},
+          "nextSequence": {"type":"integer","minimum":1,"maximum":1000001},
+          "answeredStepIds": {
+            "type": "array",
+            "items": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+            "minItems": 0,
+            "maxItems": 64
+          },
+          "openedHints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "stepId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+                "ordinal": {"type":"integer","minimum":1,"maximum":3},
+                "text": {"$ref":"#/components/schemas/Text"}
+              },
+              "required": ["stepId","ordinal","text"]
+            },
+            "minItems": 0,
+            "maxItems": 192
+          },
+          "matchedStepIds": {
+            "type": "array",
+            "items": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+            "minItems": 0,
+            "maxItems": 64
+          }
+        },
+        "required": [
+          "id",
+          "assignmentId",
+          "versionId",
+          "status",
+          "nextSequence",
+          "answeredStepIds",
+          "openedHints",
+          "matchedStepIds"
+        ]
+      },
+      "Answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {"type":"string","format":"uuid"},
+          "sequence": {"type":"integer","minimum":1,"maximum":1000000},
+          "stepId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "answerId": {"type":"string","format":"uuid"},
+          "value": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","enum":["singleChoice"]},
+                  "optionId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+                },
+                "required": ["kind","optionId"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","enum":["multiChoice"]},
+                  "optionIds": {
+                    "type": "array",
+                    "items": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "uniqueItems": true
+                  }
+                },
+                "required": ["kind","optionIds"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","enum":["numeric"]},
+                  "amount": {"type":"number","minimum":-1e+40,"maximum":1e+40},
+                  "unit": {"type":"string","enum":["km","s","deg","count"]}
+                },
+                "required": ["kind","amount","unit"]
+              }
+            ]
+          }
+        },
+        "required": ["operationId","sequence","stepId","answerId","value"]
+      },
+      "Observation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {"type":"string","format":"uuid"},
+          "sequence": {"type":"integer","minimum":1,"maximum":1000000},
+          "stepId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "value": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","enum":["selectBody"]},
+                  "selectedBody": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"}
+                },
+                "required": ["kind","selectedBody"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","enum":["setDate"]},
+                  "utc": {"type":"string","format":"date-time","pattern":"Z$"}
+                },
+                "required": ["kind","utc"]
+              }
+            ]
+          }
+        },
+        "required": ["operationId","sequence","stepId","value"]
+      },
+      "AnswerReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {"type":"string","format":"uuid"},
+          "sequence": {"type":"integer","minimum":1,"maximum":1000000},
+          "stepId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "answerId": {"type":"string","format":"uuid"},
+          "accepted": {"type":"boolean"}
+        },
+        "required": ["operationId","sequence","stepId","answerId","accepted"]
+      },
+      "EvidenceReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {"type":"string","format":"uuid"},
+          "sequence": {"type":"integer","minimum":1,"maximum":1000000},
+          "stepId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "outcome": {"type":"string","enum":["matches","retry"]},
+          "verification": {"type":"string","enum":["clientReported"]}
+        },
+        "required": ["operationId","sequence","stepId","outcome","verification"]
+      },
+      "Hint": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {"type":"string","format":"uuid"},
+          "sequence": {"type":"integer","minimum":1,"maximum":1000000},
+          "stepId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "ordinal": {"type":"integer","minimum":1,"maximum":3}
+        },
+        "required": ["operationId","sequence","stepId","ordinal"]
+      },
+      "HintReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {"type":"string","format":"uuid"},
+          "sequence": {"type":"integer","minimum":1,"maximum":1000000},
+          "stepId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "ordinal": {"type":"integer","minimum":1,"maximum":3},
+          "text": {"$ref":"#/components/schemas/Text"}
+        },
+        "required": ["operationId","sequence","stepId","ordinal","text"]
+      },
+      "Submit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {"type":"string","format":"uuid"},
+          "expectedSequence": {"type":"integer","minimum":1,"maximum":1000001}
+        },
+        "required": ["operationId","expectedSequence"]
+      },
+      "Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attemptId": {"type":"string","format":"uuid"},
+          "assignmentId": {"type":["string","null"],"minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "versionId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "submittedAt": {"type":"string","format":"date-time","pattern":"Z$"},
+          "late": {"type":"boolean"},
+          "earned": {"type":"integer","minimum":0,"maximum":6400},
+          "possible": {"type":"integer","minimum":0,"maximum":6400},
+          "openedHints": {"type":"integer","minimum":0,"maximum":192},
+          "reportedTaskPoints": {"type":"integer","minimum":0,"maximum":6400},
+          "best": {"type":"boolean"}
+        },
+        "required": [
+          "attemptId",
+          "assignmentId",
+          "versionId",
+          "submittedAt",
+          "late",
+          "earned",
+          "possible",
+          "openedHints",
+          "reportedTaskPoints",
+          "best"
+        ]
+      },
+      "Results": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Result"},"minItems":0,"maxItems":50},
+          "nextCursor": {"type":["string","null"],"minLength":1,"maxLength":512}
+        },
+        "required": ["items","nextCursor"]
+      },
+      "Row": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "studentId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "result": {"$ref":"#/components/schemas/Result"}
+        },
+        "required": ["studentId","result"]
+      },
+      "Gradebook": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/Row"},"minItems":0,"maxItems":50},
+          "nextCursor": {"type":["string","null"],"minLength":1,"maxLength":512}
+        },
+        "required": ["items","nextCursor"]
+      },
+      "MyAssignment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "classroomId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "versionId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "dueAt": {"type":["string","null"],"format":"date-time","pattern":"Z$"},
+          "attemptLimit": {"type":"string","enum":["single","unlimited"]},
+          "lessonId": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[A-Za-z0-9_-]+$"},
+          "activeAttemptId": {"type":["string","null"],"format":"uuid"},
+          "bestResult": {"oneOf":[{"$ref":"#/components/schemas/Result"},{"type":"null"}]}
+        },
+        "required": ["id","classroomId","versionId","dueAt","attemptLimit","lessonId","activeAttemptId","bestResult"]
+      },
+      "MyAssignments": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {"type":"array","items":{"$ref":"#/components/schemas/MyAssignment"},"minItems":0,"maxItems":50},
+          "nextCursor": {"type":["string","null"],"minLength":1,"maxLength":512}
+        },
+        "required": ["items","nextCursor"]
+      }
+    }
+  }
+}

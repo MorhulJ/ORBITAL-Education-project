@@ -2,14 +2,34 @@
 
 ## Implemented surface
 
-Run the [server](../README.md#server) separately. No database is contacted by the endpoints. The simulator still works independently.
+Run the [server](../README.md#server) separately. Identity uses its own PostgreSQL schema. Health remains database-independent. The simulator still works independently.
 
 | Method and path | Result |
 |---|---|
 | GET /api/health | HTTP 200, JSON `{"status":"ok"}`. Process liveness only. |
 | GET /openapi/v1.json | Generated OpenAPI document in Development only. |
+| GET /api/auth/antiforgery | 200 `{requestToken}` and an HttpOnly antiforgery cookie. |
+| POST /api/auth/register | `{email, displayName, password}` → 202 with no account details, including duplicates. Teacher only. |
+| POST /api/auth/verify | `{token}` → 204, invalid or consumed proof → 400. |
+| POST /api/auth/login | `{email, password}` → 200 session view and protected cookie. Unknown, locked and invalid credentials → 401. Correct credentials awaiting confirmation → 403. |
+| GET /api/me | Authenticated → 200 `{id, displayName, role}`. Guest or expired → 401. |
+| POST /api/auth/logout, /api/auth/logout-all | Authenticated, empty body → 204. Revoke current or all sessions respectively. |
+| POST /api/auth/password | Authenticated `{currentPassword, newPassword}` → 200 with a new session. Previous sessions are invalidated. |
+| POST /api/auth/password-reset | `{email}` → generic 202 whether or not a confirmed account exists. |
+| POST /api/auth/password-reset/complete | `{token, newPassword}` → 204, invalid token → 400. Invalidates previous sessions. |
 
-Unknown routes use ProblemDetails when the caller accepts JSON. The public v1 document name does not add a URL segment to /api. No auth, business records, migrations, provider calls or grading endpoints exist yet.
+### Browser protocol
+
+Use [local Identity setup](STAGE-1.1.md) for an isolated synthetic run. Only health is needed for a basic startup check. Development OpenAPI describes implemented paths. No business routes outside Identity are enabled. The public v1 document name adds no segment to `/api`.
+
+- HTTPS, same-origin credentials, JSON request bodies and `Accept: application/json, application/problem+json`. Obtain an antiforgery pair and send `X-CSRF-TOKEN` on every POST, including anonymous calls. Retain cookies in the browser. Refresh the token after every principal change. Keep the token in memory. Never persist passwords, names, proofs or session data in web storage.
+- Session view uses opaque UUID and lowercase `teacher` or `admin`. The host protects `__Host-Orbital.Session` with Secure, HttpOnly, Path=/ and SameSite=Lax. No Domain, bearer token, redirect login or public role selection. Secure browser endpoints send no-store. Student username login and code enrollment await classroom authorization.
+- First sign out before entering another account or using anonymous recovery routes (409 session_active). Synthetic registration and recovery delivery require explicit local development settings (503 unavailable otherwise). Only synthetic teacher addresses ending in `@example.invalid` can register. Use a valid email up to 254 characters, a nonblank display name up to 40 after trimming, and new passwords of 12–128 characters. Never put proofs in URLs. Unknown fields are rejected.
+- Decode ProblemDetails using the stable `code`, `status` and opaque `traceId`. Expect 400 validation_failed or invalid_token, 401 session_required, session_expired or invalid_credentials, 403 antiforgery_invalid, verification_required or forbidden, and 429 rate_limited with Retry-After seconds. Other errors include missing routes, unsupported media and unavailability. Reauthenticate on a lost session. Do not blindly retry a credential mutation.
+
+## Stage 1.0 review copy
+
+[Backend preparation and handoff](stage1/backend/README.md) includes a [draft OpenAPI document](stage1/backend/openapi.json), [security matrix](stage1/backend/http.md) and [synthetic examples](stage1/backend/fixtures.json). Treat that snapshot as design history. The implemented subset above takes precedence for current integration. Other operations still require review.
 
 ## Target conventions
 

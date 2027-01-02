@@ -18,7 +18,7 @@ For the [quality gates and results](docs/S0-12.md), follow [the verification com
 
 ## Server
 
-The separate .NET 10 Minimal API is a foundation. There are no accounts or connected classrooms yet. In a second terminal from the repository root run
+The .NET 10 Minimal API supports [local synthetic Identity](docs/STAGE-1.1.md). Classrooms are not connected. For a database-independent liveness check, use the HTTP host below. In a second terminal from the repository root run
 
 ```sh
 cd server
