@@ -1,4 +1,5 @@
 import type { Dictionary } from './types'
+import { stage1Uk } from './stage1Uk'
 
 export const uk: Dictionary = {
   meta: {
@@ -564,4 +565,5 @@ export const uk: Dictionary = {
     'Далекі рубежі',
     'За Нептуном',
   ],
+  ...stage1Uk,
 }

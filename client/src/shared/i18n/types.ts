@@ -1,3 +1,5 @@
+import type { Stage1Dictionary } from './stage1Types'
+
 export type Locale = 'en' | 'uk'
 
 export interface PluralForms {
@@ -7,7 +9,7 @@ export interface PluralForms {
   readonly other: string
 }
 
-export interface Dictionary {
+export interface Dictionary extends Stage1Dictionary {
   readonly meta: {
     readonly title: string
     readonly canvasAria: string

@@ -15,6 +15,7 @@ import {
   Settings as Gear,
   Square,
   Tags,
+  UserCircle2,
   Video,
 } from 'lucide-react'
 import { publicAssetUrl } from '@/shared/config/assetUrl'
@@ -23,6 +24,7 @@ import { useSimSelector } from '@/entities/simulation/react'
 import { formatMessage } from '@/shared/i18n'
 import { useI18n } from '@/shared/i18n/context'
 import { APP_ROUTES } from '../router/routes'
+import { useSession } from '../providers/SessionProvider'
 import { isNarrow, useOrbitalRuntime } from '@/widgets/viewport'
 
 export function AppHeader() {
@@ -35,17 +37,23 @@ export function AppHeader() {
     return () => query.removeEventListener('change', sync)
   }, [])
   const runtime = useOrbitalRuntime()
+  const { snapshot: session } = useSession()
   const { t } = useI18n()
   const { sim, tour, panel, setPanel, startTour, toggleFlight, togglePhoto, fullscreen, isFullscreen } =
     runtime
   const lab = useSimSelector(sim, 'shell', (s) => s.inLab)
   const flight = useSimSelector(sim, 'shell', (s) => s.flight)
+  const user = session.status === 'authenticated' ? session.user : null
   return (
     <header>
-      <div className="brand">
+      <NavLink
+        className="brand"
+        to={APP_ROUTES.home}
+        style={{ textDecoration: 'none', color: 'inherit' }}
+      >
         <img src={publicAssetUrl('orbital.svg')} alt="" />
         ORBITAL<sup>2.0</sup>
-      </div>
+      </NavLink>
       <nav aria-label={t.nav.primaryModes}>
         <NavLink to={APP_ROUTES.explore}>
           <Compass />
@@ -99,6 +107,15 @@ export function AppHeader() {
             {isFullscreen ? <Minimize /> : <Maximize />}
           </IconButton>
         </div>
+        <NavLink
+          className="scene-account-link"
+          to={user ? APP_ROUTES.account : APP_ROUTES.login}
+          aria-label={user ? t.home.navAccount : t.home.navSignIn}
+          title={user ? `${user.displayName} (${t.auth.roles[user.role]})` : t.home.navSignIn}
+        >
+          <UserCircle2 size={18} aria-hidden="true" />
+          <span className="scene-account-label">{user ? t.home.navAccount : t.home.navSignIn}</span>
+        </NavLink>
         <IconButton
           title={t.nav.settings}
           className="settings-btn"
@@ -181,7 +198,7 @@ export function ViewTools() {
   )
 }
 
-export function useGlobalShortcuts() {
+export function useGlobalShortcuts(active = true) {
   const runtime = useOrbitalRuntime()
   const {
     sim,
@@ -205,6 +222,7 @@ export function useGlobalShortcuts() {
   } = runtime
 
   useEffect(() => {
+    if (!active) return
     function onKey(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || e.isComposing) return
       if (
