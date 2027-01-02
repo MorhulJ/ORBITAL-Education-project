@@ -66,7 +66,7 @@ function watchPanels(world: World, overlay: HTMLElement) {
 }
 
 /** Mounts the single WebGL canvas and simulation frame loop independently of active routes. */
-export function SceneHost() {
+export function SceneHost({ active = true }: { active?: boolean }) {
   const runtime = useOrbitalRuntime()
   const { locale, t } = useI18n()
   const { sim, worldRef, setProgress, setWorld, setError, sidebarTo, hide } = runtime
@@ -106,6 +106,10 @@ export function SceneHost() {
   }, [sim, worldRef, setProgress, setWorld, setError, sidebarTo])
 
   useEffect(() => {
+    worldRef.current?.setActive(active)
+  }, [active, worldRef])
+
+  useEffect(() => {
     if (worldRef.current) {
       worldRef.current.labelFor = (id, fallback) => bodyName(locale, id, fallback)
     }
@@ -115,14 +119,15 @@ export function SceneHost() {
     <>
       <canvas
         ref={canvasRef}
-        tabIndex={editing ? -1 : 0}
+        hidden={!active}
+        tabIndex={active && !editing ? 0 : -1}
         aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + -"
         onClick={() => {
           if (sim.photo && sim.hideUi) hide()
         }}
         aria-label={t.meta.canvasAria}
       />
-      <div className="markers" ref={overlayRef} />
+      <div className="markers" ref={overlayRef} hidden={!active} />
     </>
   )
 }

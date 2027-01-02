@@ -1,9 +1,16 @@
 import type { Mode } from '@/entities/simulation'
 
 export const APP_ROUTES = {
+  home: '/',
   explore: '/explore',
   sandbox: '/sandbox',
-} as const satisfies Record<Mode, string>
+  login: '/login',
+  register: '/register',
+  verify: '/verify',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
+  account: '/account',
+} as const
 
 export const SPA_ROUTE_PARAM = '__orbital_route'
 
@@ -27,6 +34,10 @@ export function modeForPath(pathname: string): Mode | null {
   if (clean === APP_ROUTES.explore) return 'explore'
   if (clean === APP_ROUTES.sandbox) return 'sandbox'
   return null
+}
+
+export function isScenePath(pathname: string): boolean {
+  return modeForPath(pathname) !== null
 }
 
 export function stripBasename(pathname: string, base: string): string {

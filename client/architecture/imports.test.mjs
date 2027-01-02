@@ -39,12 +39,20 @@ const sciences = ['shared/lib/physics/', 'shared/lib/astronomy/']
 const renderer = 'widgets/viewport/lib/'
 const state = 'entities/simulation/'
 function allowed(from, to, internal = true) {
+  if (from.startsWith('shared/api/')) {
+    return internal && to.startsWith('shared/api/')
+  }
   const science = sciences.find((prefix) => from.startsWith(prefix))
   if (science) return internal && to.startsWith(science)
-  if (from.startsWith(state) && !from.endsWith('/react.ts')) {
+  if (from.startsWith('entities/') && !from.endsWith('/react.ts')) {
+    const slice = from.split('/')[1]
     if (
       !internal ||
-      !((to.startsWith(state) && to !== state + 'react.ts') || sciences.some((s) => to.startsWith(s)))
+      !(
+        (to.startsWith(`entities/${slice}/`) && to !== `entities/${slice}/react.ts`) ||
+        sciences.some((s) => to.startsWith(s)) ||
+        (slice !== 'simulation' && to === 'shared/api/index.ts')
+      )
     )
       return false
   }
@@ -65,10 +73,10 @@ function allowed(from, to, internal = true) {
   if (rank < 0 || layers.indexOf(target) < rank) return false
   if (layer === target) return layer === 'shared' || layer === 'app' || slice === other
   if (target === 'shared')
-    return /^(lib\/(physics|astronomy)\/index\.ts|ui\/index\.tsx|config\/assetUrl\.ts|i18n\/(index\.ts|context\.tsx))$/.test(
+    return /^(api\/index\.ts|lib\/(physics|astronomy)\/index\.ts|ui\/index\.tsx|config\/assetUrl\.ts|i18n\/(index\.ts|context\.tsx))$/.test(
       to.slice(7),
     )
-  return rest.length === 0 && (entry === 'index.ts' || to === state + 'react.ts')
+  return rest.length === 0 && (entry === 'index.ts' || /^entities\/[^/]+\/react\.ts$/.test(to))
 }
 
 function resolveEdge(resolver, file, name) {
@@ -176,6 +184,10 @@ test('the native parser and resolver reject forbidden static, type-only, dynamic
     ['widgets/viewport/lib/scene/world.ts', "require('@/shared/i18n')"],
     ['widgets/viewport/lib/scene/world.ts', "import * as React from 'react'"],
     ['pages/sandbox/ui/Editor.tsx', "export * from '../../../app/router/routes'"],
+    ['shared/api/authClient.ts', "import 'react'"],
+    ['shared/api/authClient.ts', "import '@/shared/ui'"],
+    ['entities/session/model/session.ts', "import 'react'"],
+    ['pages/auth/ui/LoginPage.tsx', "export * from '@/pages/home'"],
   ]) {
     using src = api.createSourceFile(from, code)
     const names = dependencies(src.sourceFile)

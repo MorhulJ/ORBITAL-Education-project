@@ -59,6 +59,8 @@ export class World {
   private hover?: string
   private frameId = 0
   private loaded = false
+  private active = true
+  private disposed = false
   constructor(
     private canvas: HTMLCanvasElement,
     private overlay: HTMLDivElement,
@@ -346,6 +348,7 @@ export class World {
     }
   }
   private frame = (now: number) => {
+    if (!this.active || this.disposed) return
     this.frameId = requestAnimationFrame(this.frame)
     if (document.hidden || !this.canvas.clientWidth || !this.canvas.clientHeight) return
     if (!this.started) this.started = this.fpsAt = now
@@ -393,7 +396,21 @@ export class World {
     this.draw()
     return exportFrame(this.canvas, this.sim.selected || this.sim.mode)
   }
+  setActive(next: boolean) {
+    if (this.disposed || this.active === next) return
+    this.active = next
+    if (!next) {
+      cancelAnimationFrame(this.frameId)
+      this.frameId = 0
+      return
+    }
+    this.last = 0
+    this.fpsAt = 0
+    this.frames = 0
+    this.frameId = requestAnimationFrame(this.frame)
+  }
   dispose() {
+    this.disposed = true
     this.photo.dispose()
     T.DefaultLoadingManager.onProgress = () => {}
     cancelAnimationFrame(this.frameId)
