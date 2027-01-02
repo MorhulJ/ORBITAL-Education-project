@@ -1,0 +1,764 @@
+{
+  "teacher": {"operation":"me","status":200,"body":{"id":"teacher-a","role":"teacher","displayName":"Test Teacher A"}},
+  "createClass": {
+    "operation": "createClass",
+    "request": {"operationId":"00000000-0000-4000-8000-000000000001","title":"Test Astro 5A"},
+    "status": 201,
+    "headers": {"Location":"/api/classes/class-a","ETag":"\"1\""},
+    "body": {"id":"class-a","title":"Test Astro 5A","memberCount":0,"entryClosesAt":null}
+  },
+  "open": {
+    "operation": "code",
+    "path": {"id":"class-a"},
+    "request": {"operationId":"00000000-0000-4000-8000-000000000002","open":true},
+    "status": 200,
+    "body": {"open":true,"code":"AB23CD","expiresAt":"2027-01-11T09:00:00Z"}
+  },
+  "join": {
+    "operation": "join",
+    "request": {"code":"AB23CD","firstName":"Учень А"},
+    "status": 200,
+    "body": {
+      "id": "student-a",
+      "role": "student",
+      "displayName": "Учень А",
+      "classroomId": "class-a",
+      "mustChangePassword": false
+    }
+  },
+  "me": {
+    "operation": "me",
+    "status": 200,
+    "body": {
+      "id": "student-a",
+      "role": "student",
+      "displayName": "Учень А",
+      "classroomId": "class-a",
+      "mustChangePassword": false
+    }
+  },
+  "roster": {
+    "operation": "members",
+    "path": {"id":"class-a"},
+    "status": 200,
+    "body": {
+      "items": [{"id":"member-a","studentId":"student-a","firstName":"Учень А","access":"code"}],
+      "nextCursor": null
+    }
+  },
+  "requestRecovery": {
+    "operation": "requestRecovery",
+    "request": {"code":"AB23CD","firstName":"Учень А","operationId":"00000000-0000-4000-8000-000000000003"},
+    "status": 202,
+    "body": {"requestId":"recovery-a","displayCode":"DEMO-PAIR","expiresAt":"2027-01-10T09:12:00Z"}
+  },
+  "pairings": {
+    "operation": "recoveries",
+    "path": {"id":"class-a"},
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "requestId": "recovery-a",
+          "displayCode": "DEMO-PAIR",
+          "expiresAt": "2027-01-10T09:12:00Z",
+          "memberId": "member-a"
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "approve": {
+    "operation": "approveRecovery",
+    "path": {"id":"class-a","requestId":"recovery-a"},
+    "request": {"operationId":"00000000-0000-4000-8000-000000000004"},
+    "status": 204
+  },
+  "resume": {
+    "operation": "completeRecovery",
+    "path": {"requestId":"recovery-a"},
+    "request": {"operationId":"00000000-0000-4000-8000-000000000005"},
+    "status": 200,
+    "body": {
+      "id": "student-a",
+      "role": "student",
+      "displayName": "Учень А",
+      "classroomId": "class-a",
+      "mustChangePassword": false
+    }
+  },
+  "restricted": {
+    "operation": "me",
+    "status": 200,
+    "body": {
+      "id": "student-b",
+      "role": "student",
+      "displayName": "Test B",
+      "classroomId": "class-a",
+      "mustChangePassword": true
+    }
+  },
+  "catalog": {
+    "operation": "catalog",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "lessonId": "lesson1",
+          "versionId": "pub-1-r1",
+          "revision": 1,
+          "grade": "5",
+          "title": {"uk":"Сонячна система: хто є хто","en":"The Solar System: who's who"}
+        },
+        {
+          "lessonId": "lesson2",
+          "versionId": "pub-2-r1",
+          "revision": 1,
+          "grade": "5",
+          "title": {"uk":"День, ніч і пори року","en":"Day, night and seasons"}
+        },
+        {
+          "lessonId": "lesson3",
+          "versionId": "pub-3-r1",
+          "revision": 1,
+          "grade": "5",
+          "title": {"uk":"Місяць, наш супутник","en":"The Moon, our satellite"}
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "lesson1": {
+    "operation": "publication",
+    "path": {"id":"lesson1","versionId":"pub-1-r1"},
+    "status": 200,
+    "body": {
+      "lessonId": "lesson1",
+      "versionId": "pub-1-r1",
+      "revision": 1,
+      "lesson": {
+        "version": 1,
+        "grade": "5",
+        "title": {"uk":"Сонячна система: хто є хто","en":"The Solar System: who's who"},
+        "steps": [
+          {
+            "id": "intro",
+            "type": "story",
+            "text": {
+              "uk": "Розглянь сцену. Це приклад інтерфейсу.",
+              "en": "Explore the scene. This is a layout sample."
+            },
+            "view": {"mode":"explore","body":"sun","shot":"default"}
+          },
+          {
+            "id": "observe",
+            "type": "task",
+            "text": {"uk":"Вибери тіло за описом у вправі.","en":"Select the object described in the exercise."},
+            "goal": {"kind":"selectBody"},
+            "points": 2,
+            "hintCount": 2
+          },
+          {
+            "id": "check",
+            "type": "question",
+            "text": {"uk":"Тест інтерфейсу. Введи відповідь.","en":"Interface sample. Enter a response."},
+            "kind": "singleChoice",
+            "hintCount": 0,
+            "points": 1,
+            "options": [
+              {"id":"opt-a","text":{"uk":"Варіант А","en":"Option A"}},
+              {"id":"opt-b","text":{"uk":"Варіант Б","en":"Option B"}},
+              {"id":"opt-c","text":{"uk":"Варіант В","en":"Option C"}}
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "lesson2": {
+    "operation": "publication",
+    "path": {"id":"lesson2","versionId":"pub-2-r1"},
+    "status": 200,
+    "body": {
+      "lessonId": "lesson2",
+      "versionId": "pub-2-r1",
+      "revision": 1,
+      "lesson": {
+        "version": 1,
+        "grade": "5",
+        "title": {"uk":"День, ніч і пори року","en":"Day, night and seasons"},
+        "steps": [
+          {
+            "id": "intro",
+            "type": "story",
+            "text": {
+              "uk": "Розглянь сцену. Це приклад інтерфейсу.",
+              "en": "Explore the scene. This is a layout sample."
+            },
+            "view": {"mode":"explore","body":"earth","shot":"default"}
+          },
+          {
+            "id": "observe",
+            "type": "task",
+            "text": {
+              "uk": "Встанови дату червневого сонцестояння 2026 року.",
+              "en": "Set the June solstice date in 2026."
+            },
+            "goal": {"kind":"setDate"},
+            "points": 2,
+            "hintCount": 2
+          },
+          {
+            "id": "check",
+            "type": "question",
+            "text": {"uk":"Тест інтерфейсу. Введи відповідь.","en":"Interface sample. Enter a response."},
+            "kind": "multiChoice",
+            "hintCount": 0,
+            "points": 1,
+            "options": [
+              {"id":"opt-a","text":{"uk":"Варіант А","en":"Option A"}},
+              {"id":"opt-b","text":{"uk":"Варіант Б","en":"Option B"}},
+              {"id":"opt-c","text":{"uk":"Варіант В","en":"Option C"}}
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "lesson3": {
+    "operation": "publication",
+    "path": {"id":"lesson3","versionId":"pub-3-r1"},
+    "status": 200,
+    "body": {
+      "lessonId": "lesson3",
+      "versionId": "pub-3-r1",
+      "revision": 1,
+      "lesson": {
+        "version": 1,
+        "grade": "5",
+        "title": {"uk":"Місяць, наш супутник","en":"The Moon, our satellite"},
+        "steps": [
+          {
+            "id": "intro",
+            "type": "story",
+            "text": {
+              "uk": "Розглянь сцену. Це приклад інтерфейсу.",
+              "en": "Explore the scene. This is a layout sample."
+            },
+            "view": {"mode":"explore","body":"moon","shot":"default"}
+          },
+          {
+            "id": "observe",
+            "type": "task",
+            "text": {"uk":"Вибери тіло за описом у вправі.","en":"Select the object described in the exercise."},
+            "goal": {"kind":"selectBody"},
+            "points": 2,
+            "hintCount": 2
+          },
+          {
+            "id": "check",
+            "type": "question",
+            "text": {"uk":"Тест інтерфейсу. Введи відповідь.","en":"Interface sample. Enter a response."},
+            "kind": "numeric",
+            "hintCount": 0,
+            "points": 1,
+            "unit": "km"
+          }
+        ]
+      }
+    }
+  },
+  "assign": {
+    "operation": "assign",
+    "path": {"id":"class-a"},
+    "request": {
+      "operationId": "00000000-0000-4000-8000-000000000006",
+      "versionId": "pub-1-r1",
+      "dueAt": "2027-01-10T11:00:00Z",
+      "attemptLimit": "single"
+    },
+    "status": 201,
+    "headers": {"Location":"/api/classes/class-a/assignments/assignment-a"},
+    "body": {
+      "id": "assignment-a",
+      "classroomId": "class-a",
+      "versionId": "pub-1-r1",
+      "dueAt": "2027-01-10T11:00:00Z",
+      "attemptLimit": "single",
+      "lessonId": "lesson1"
+    }
+  },
+  "list": {
+    "operation": "myAssignments",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "assignment-a",
+          "classroomId": "class-a",
+          "versionId": "pub-1-r1",
+          "dueAt": "2027-01-10T11:00:00Z",
+          "attemptLimit": "single",
+          "lessonId": "lesson1",
+          "activeAttemptId": null,
+          "bestResult": null
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "unassigned": {"operation":"myAssignments","status":200,"body":{"items":[],"nextCursor":null}},
+  "start": {
+    "operation": "start",
+    "request": {
+      "operationId": "00000000-0000-4000-8000-000000000008",
+      "assignmentId": "assignment-a",
+      "versionId": "pub-1-r1",
+      "attemptId": "00000000-0000-4000-8000-000000000007"
+    },
+    "status": 201,
+    "headers": {"Location":"/api/attempts/00000000-0000-4000-8000-000000000007"},
+    "body": {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "assignmentId": "assignment-a",
+      "versionId": "pub-1-r1",
+      "status": "active",
+      "nextSequence": 1,
+      "answeredStepIds": [],
+      "matchedStepIds": [],
+      "openedHints": []
+    }
+  },
+  "hint": {
+    "operation": "openHint",
+    "path": {"id":"00000000-0000-4000-8000-000000000007"},
+    "request": {"operationId":"00000000-0000-4000-8000-000000000009","sequence":1,"stepId":"observe","ordinal":1},
+    "status": 200,
+    "body": {
+      "operationId": "00000000-0000-4000-8000-000000000009",
+      "sequence": 1,
+      "stepId": "observe",
+      "ordinal": 1,
+      "text": {"uk":"Порівняй розміри тіл.","en":"Compare the sizes of the objects."}
+    }
+  },
+  "observation": {
+    "operation": "observe",
+    "path": {"id":"00000000-0000-4000-8000-000000000007"},
+    "request": {
+      "operationId": "00000000-0000-4000-8000-000000000010",
+      "sequence": 2,
+      "stepId": "observe",
+      "value": {"kind":"selectBody","selectedBody":"mars"}
+    },
+    "status": 200,
+    "body": {
+      "operationId": "00000000-0000-4000-8000-000000000010",
+      "sequence": 2,
+      "stepId": "observe",
+      "outcome": "retry",
+      "verification": "clientReported"
+    }
+  },
+  "answer": {
+    "operation": "answer",
+    "path": {"id":"00000000-0000-4000-8000-000000000007"},
+    "request": {
+      "operationId": "00000000-0000-4000-8000-000000000011",
+      "sequence": 3,
+      "stepId": "check",
+      "answerId": "00000000-0000-4000-8000-000000000012",
+      "value": {"kind":"singleChoice","optionId":"opt-a"}
+    },
+    "status": 200,
+    "body": {
+      "operationId": "00000000-0000-4000-8000-000000000011",
+      "sequence": 3,
+      "stepId": "check",
+      "answerId": "00000000-0000-4000-8000-000000000012",
+      "accepted": true
+    }
+  },
+  "readAttempt": {
+    "operation": "attempt",
+    "path": {"id":"00000000-0000-4000-8000-000000000007"},
+    "status": 200,
+    "body": {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "assignmentId": "assignment-a",
+      "versionId": "pub-1-r1",
+      "status": "active",
+      "nextSequence": 4,
+      "answeredStepIds": ["check"],
+      "matchedStepIds": [],
+      "openedHints": [
+        {
+          "stepId": "observe",
+          "ordinal": 1,
+          "text": {"uk":"Порівняй розміри тіл.","en":"Compare the sizes of the objects."}
+        }
+      ]
+    }
+  },
+  "submit": {
+    "operation": "submit",
+    "path": {"id":"00000000-0000-4000-8000-000000000007"},
+    "request": {"operationId":"00000000-0000-4000-8000-000000000013","expectedSequence":4},
+    "status": 200,
+    "body": {
+      "attemptId": "00000000-0000-4000-8000-000000000007",
+      "assignmentId": "assignment-a",
+      "versionId": "pub-1-r1",
+      "submittedAt": "2027-01-10T11:02:00Z",
+      "late": true,
+      "earned": 0,
+      "possible": 3,
+      "reportedTaskPoints": 0,
+      "openedHints": 1,
+      "best": true
+    }
+  },
+  "replay": {
+    "operation": "submit",
+    "path": {"id":"00000000-0000-4000-8000-000000000007"},
+    "request": {"operationId":"00000000-0000-4000-8000-000000000013","expectedSequence":4},
+    "status": 200,
+    "body": {
+      "attemptId": "00000000-0000-4000-8000-000000000007",
+      "assignmentId": "assignment-a",
+      "versionId": "pub-1-r1",
+      "submittedAt": "2027-01-10T11:02:00Z",
+      "late": true,
+      "earned": 0,
+      "possible": 3,
+      "reportedTaskPoints": 0,
+      "openedHints": 1,
+      "best": true
+    }
+  },
+  "myResults": {
+    "operation": "myResults",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "attemptId": "00000000-0000-4000-8000-000000000007",
+          "assignmentId": "assignment-a",
+          "versionId": "pub-1-r1",
+          "submittedAt": "2027-01-10T11:02:00Z",
+          "late": true,
+          "earned": 0,
+          "possible": 3,
+          "reportedTaskPoints": 0,
+          "openedHints": 1,
+          "best": true
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "gradebook": {
+    "operation": "gradebook",
+    "path": {"id":"class-a"},
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "studentId": "student-a",
+          "result": {
+            "attemptId": "00000000-0000-4000-8000-000000000007",
+            "assignmentId": "assignment-a",
+            "versionId": "pub-1-r1",
+            "submittedAt": "2027-01-10T11:02:00Z",
+            "late": true,
+            "earned": 0,
+            "possible": 3,
+            "reportedTaskPoints": 0,
+            "openedHints": 1,
+            "best": true
+          }
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "logout": {"operation":"logout","status":204},
+  "guest": {
+    "operation": "me",
+    "status": 401,
+    "headers": {"WWW-Authenticate":"Session realm=\"orbital\""},
+    "body": {
+      "type": "urn:orbital:problem:session_required",
+      "title": "Sign in required",
+      "status": 401,
+      "code": "session_required",
+      "traceId": "fixture-guest"
+    }
+  },
+  "expired": {
+    "operation": "submit",
+    "path": {"id":"00000000-0000-4000-8000-000000000007"},
+    "request": {"operationId":"00000000-0000-4000-8000-000000000013","expectedSequence":4},
+    "status": 401,
+    "headers": {"WWW-Authenticate":"Session realm=\"orbital\""},
+    "body": {
+      "type": "urn:orbital:problem:session_expired",
+      "title": "Session expired",
+      "status": 401,
+      "code": "session_expired",
+      "traceId": "fixture-expired"
+    }
+  },
+  "badCsrf": {
+    "operation": "join",
+    "request": {"code":"AB23CD","firstName":"Учень А"},
+    "status": 403,
+    "body": {
+      "type": "urn:orbital:problem:antiforgery_invalid",
+      "title": "Refresh request verification",
+      "status": 403,
+      "code": "antiforgery_invalid",
+      "traceId": "fixture-badCsrf"
+    }
+  },
+  "wrongRole": {
+    "operation": "classes",
+    "status": 403,
+    "body": {
+      "type": "urn:orbital:problem:forbidden",
+      "title": "Operation unavailable",
+      "status": 403,
+      "code": "forbidden",
+      "traceId": "fixture-wrongRole"
+    }
+  },
+  "invalidCode": {
+    "operation": "join",
+    "request": {"code":"AB23CD","firstName":"Учень А"},
+    "status": 400,
+    "body": {
+      "type": "urn:orbital:problem:invalid_code",
+      "title": "Check the code and name",
+      "status": 400,
+      "code": "invalid_code",
+      "traceId": "fixture-invalidCode",
+      "fieldErrors": {"code":["invalid_code"]}
+    }
+  },
+  "duplicate": {
+    "operation": "join",
+    "request": {"code":"AB23CD","firstName":"Учень А"},
+    "status": 409,
+    "body": {
+      "type": "urn:orbital:problem:name_unavailable",
+      "title": "Ask your teacher for help",
+      "status": 409,
+      "code": "name_unavailable",
+      "traceId": "fixture-duplicate"
+    }
+  },
+  "foreignClass": {
+    "operation": "gradebook",
+    "path": {"id":"class-b"},
+    "status": 404,
+    "body": {
+      "type": "urn:orbital:problem:not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "not_found",
+      "traceId": "fixture-foreignClass"
+    }
+  },
+  "repeatAnswer": {
+    "operation": "answer",
+    "path": {"id":"00000000-0000-4000-8000-000000000007"},
+    "request": {
+      "operationId": "00000000-0000-4000-8000-000000000014",
+      "sequence": 4,
+      "stepId": "check",
+      "answerId": "00000000-0000-4000-8000-000000000015",
+      "value": {"kind":"singleChoice","optionId":"opt-a"}
+    },
+    "status": 409,
+    "body": {
+      "type": "urn:orbital:problem:already_answered",
+      "title": "Already answered",
+      "status": 409,
+      "code": "already_answered",
+      "traceId": "fixture-repeatAnswer"
+    }
+  },
+  "changedReplay": {
+    "operation": "submit",
+    "path": {"id":"00000000-0000-4000-8000-000000000007"},
+    "request": {"operationId":"00000000-0000-4000-8000-000000000013","expectedSequence":5},
+    "status": 409,
+    "body": {
+      "type": "urn:orbital:problem:operation_conflict",
+      "title": "Operation ID already used",
+      "status": 409,
+      "code": "operation_conflict",
+      "traceId": "fixture-changedReplay"
+    }
+  },
+  "singleLimit": {
+    "operation": "start",
+    "request": {
+      "operationId": "00000000-0000-4000-8000-000000000016",
+      "assignmentId": "assignment-a",
+      "versionId": "pub-1-r1",
+      "attemptId": "00000000-0000-4000-8000-000000000017"
+    },
+    "status": 409,
+    "body": {
+      "type": "urn:orbital:problem:attempt_limit",
+      "title": "Attempt limit reached",
+      "status": 409,
+      "code": "attempt_limit",
+      "traceId": "fixture-singleLimit"
+    }
+  },
+  "stale": {
+    "operation": "renameClass",
+    "path": {"id":"class-a"},
+    "request": {"title":"Test Astro 5B"},
+    "status": 412,
+    "body": {
+      "type": "urn:orbital:problem:stale_version",
+      "title": "Reload class",
+      "status": 412,
+      "code": "stale_version",
+      "traceId": "fixture-stale"
+    },
+    "requestHeaders": {"If-Match":"\"1\""}
+  },
+  "cooldown": {
+    "operation": "join",
+    "request": {"code":"AB23CD","firstName":"Учень А"},
+    "status": 429,
+    "headers": {"Retry-After":"30"},
+    "body": {
+      "type": "urn:orbital:problem:rate_limited",
+      "title": "Try later",
+      "status": 429,
+      "code": "rate_limited",
+      "traceId": "fixture-cooldown",
+      "retryAfterSeconds": 30
+    }
+  },
+  "resumeList": {
+    "operation": "myAssignments",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "assignment-a",
+          "classroomId": "class-a",
+          "versionId": "pub-1-r1",
+          "dueAt": "2027-01-10T11:00:00Z",
+          "attemptLimit": "single",
+          "lessonId": "lesson1",
+          "activeAttemptId": "00000000-0000-4000-8000-000000000007",
+          "bestResult": null
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "afterSubmit": {
+    "operation": "myAssignments",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "assignment-a",
+          "classroomId": "class-a",
+          "versionId": "pub-1-r1",
+          "dueAt": "2027-01-10T11:00:00Z",
+          "attemptLimit": "single",
+          "lessonId": "lesson1",
+          "activeAttemptId": null,
+          "bestResult": {
+            "attemptId": "00000000-0000-4000-8000-000000000007",
+            "assignmentId": "assignment-a",
+            "versionId": "pub-1-r1",
+            "submittedAt": "2027-01-10T11:02:00Z",
+            "late": true,
+            "earned": 0,
+            "possible": 3,
+            "reportedTaskPoints": 0,
+            "openedHints": 1,
+            "best": true
+          }
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "close": {
+    "operation": "code",
+    "path": {"id":"class-a"},
+    "request": {"operationId":"00000000-0000-4000-8000-000000000018","open":false},
+    "status": 200,
+    "body": {"open":false}
+  },
+  "classList": {
+    "operation": "classes",
+    "status": 200,
+    "body": {
+      "items": [{"id":"class-a","title":"Test Astro 5A","memberCount":1,"entryClosesAt":"2027-01-11T09:00:00Z"}],
+      "nextCursor": null
+    }
+  },
+  "classDetail": {
+    "operation": "classroom",
+    "path": {"id":"class-a"},
+    "status": 200,
+    "headers": {"ETag":"\"4\""},
+    "body": {"id":"class-a","title":"Test Astro 5A","memberCount":1,"entryClosesAt":"2027-01-11T09:00:00Z"}
+  },
+  "deleteClass": {"operation":"deleteClass","path":{"id":"class-a"},"requestHeaders":{"If-Match":"\"4\""},"status":202},
+  "deleteMe": {"operation":"deleteAccount","status":202},
+  "assigned": {
+    "operation": "classAssignments",
+    "path": {"id":"class-a"},
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "assignment-a",
+          "classroomId": "class-a",
+          "versionId": "pub-1-r1",
+          "dueAt": "2027-01-10T11:00:00Z",
+          "attemptLimit": "single",
+          "lessonId": "lesson1"
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "assignment": {
+    "operation": "assignment",
+    "path": {"id":"class-a","assignmentId":"assignment-a"},
+    "status": 200,
+    "body": {
+      "id": "assignment-a",
+      "classroomId": "class-a",
+      "versionId": "pub-1-r1",
+      "dueAt": "2027-01-10T11:00:00Z",
+      "attemptLimit": "single",
+      "lessonId": "lesson1"
+    }
+  },
+  "serverError": {
+    "operation": "catalog",
+    "status": 500,
+    "body": {
+      "type": "urn:orbital:problem:unexpected",
+      "title": "Unexpected error",
+      "status": 500,
+      "code": "unexpected",
+      "traceId": "fixture-unexpected"
+    }
+  }
+}

@@ -11,6 +11,10 @@ Run the [server](../README.md#server) separately. No database is contacted by th
 
 Unknown routes use ProblemDetails when the caller accepts JSON. The public v1 document name does not add a URL segment to /api. No auth, business records, migrations, provider calls or grading endpoints exist yet.
 
+## Stage 1.0 review copy
+
+[Backend preparation and handoff](stage1/backend/README.md) includes a [draft OpenAPI document](stage1/backend/openapi.json), [security matrix](stage1/backend/http.md) and [synthetic examples](stage1/backend/fixtures.json). These require human agreement before implementation. They do not change the implemented surface or the conventions below.
+
 ## Target conventions
 
 [TZ §11.5](TZ.md) owns the business route inventory. Use /api, plural collections, opaque IDs, GET for reads, POST for creation and actions, PUT for replacements, PATCH for named changes, DELETE for removal. Success uses 200, 201 plus Location or 204. Additive changes stay compatible. Review breaking changes and define a versioned migration window including offline clients first. Keep lesson schema, immutable publication revision and simulation snapshot version separate.
