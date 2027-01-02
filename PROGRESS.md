@@ -25,10 +25,13 @@
 | S0-14 | [Stage 0.7.2 local remediation](docs/S0-14.md) on Yaroslav from `6d11c26` with S0-13 committed. | Technical PASS WITH REMARKS. Human review, devices, hosted CI and Stage 0 decisions outstanding. |
 | S1-00 | [Stage 1.0 frontend architecture and UX preparation](docs/S1-00.md) on `Denis` from `bd8601c`. | Design and architecture guardrails ready. Pending Yaroslav contract agreement and Stage 0 approvals before S1.1 coding. |
 | S1-00B | [Stage 1.0 backend preparation](docs/stage1/backend/README.md) on `Yaroslav` from `bf04834`. | Design and offline checks ready for joint review. Stage 0 stays open. No implementation go-ahead. |
+| S1-02, S1-03 · Stage 1.1 | [Local authentication, authorization and Identity](docs/STAGE-1.1.md) on Yaroslav. | Synthetic teacher and development admin verified. Review with Denis. Issued student accounts and enrollment remain deferred. |
 
 **Work in progress.** Local Phase B handoff on Yaroslav, base `145b86b`. No other developer assignment recorded here. Add one row per active ID, owner and branch. Preserve concurrent entries. No automatic staging, commits, push, merge or deployment.
 
 ## Current verification
+
+- Stage 1.1, 2027-01-02, `Yaroslav` from `9635fab014e39caf7c4ea4bac802309159d84d9e`. [Identity](docs/STAGE-1.1.md) and [current API](docs/API.md) implement ten Identity routes. Tests first reproduced missing /me (404), absent policies and empty mappings, then caught insecure token retrieval and missed throttling. On the working branch tool and solution restore, Release, analyzer coverage 8/8, gate fixtures 3/3, architecture 19/19, integration 14/14 including two PostgreSQL tests and TRX validation passed. No skips or active compiler errors/warnings. InspectCode 0 errors, 0 warnings, 37 notes. Disposable checks included the generated migration SQL, a rejected skipped Identity TRX, actionlint 1.7.12, five offline contract tests and loopback health/OpenAPI. Local synthetic data only. No remote CI, production, student access, browser integration or independent human acceptance claimed.
 
 - S1-00B, 2027-01-02 (branch `Yaroslav`, base `bf0483475c52ead4247688f850e870a834ed1319`). S0-13, S0-14 and Denis's S1-00 integrated locally. [Backend design and handoff](docs/stage1/backend/README.md) includes proposed sequencing, domain ownership, security, recovery, grading and HTTP contracts. Five offline checks passed for 50 synthetic examples. Microsoft.OpenApi parsed 34 paths without diagnostics. On a disposable base snapshot, Release and analyzer coverage 8/8, gate tests 3/3, architecture 19/19, integration 5/5 including PostgreSQL and TRX validation, InspectCode and actionlint passed. Client gates passed including 97 unit and 7 architecture tests and bundle. No runtime changes. Formal entry requires owner decisions, independent review and resolution of [Stage 0 gates](docs/S0-14.md). No authorization for feature implementation, release, real data or submission.
 
@@ -69,7 +72,7 @@
 
 ## Remaining work and known risks
 
-- [ADRs 0001–0008](docs/adr/) are accepted. Module assemblies, internal contexts and public registration are in place. Contract projects start with actual consumers. Store migration, route changes, authentication, real providers, business endpoints and migrations remain future work.
+- [ADRs 0001–0008](docs/adr/) are accepted. Module assemblies, internal contexts and public registration are in place. Contract projects start with actual consumers. Local Identity has a migration and authentication routes. Real providers, classroom membership and all other business migrations remain future work.
 - Next, B10 review, S0-01–S0-05 and S0-12 review. S0-06–08 cover accessibility, payload and physical devices. S0-09–11 cover provider, database and competition readiness. S1–S4 remain planned.
 - **Before publication** review the authoritative TZ for planning details, confirm restricted prompt custody and run the remote checks only after authorization. Only disposable PostgreSQL roles verified. Production access, physical device coverage, AI eligibility and load capacity remain unverified.
 - **Historical evidence** in [VERIFICATION](VERIFICATION.md) and Phase A predates this work. The prior main CI and Pages results cannot certify these local workflow changes.

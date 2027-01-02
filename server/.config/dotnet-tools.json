@@ -2,6 +2,13 @@
   "version": 1,
   "isRoot": true,
   "tools": {
+    "dotnet-ef": {
+      "version": "10.0.16",
+      "commands": [
+        "dotnet-ef"
+      ],
+      "rollForward": false
+    },
     "jetbrains.resharper.globaltools": {
       "version": "2026.3.2.1",
       "commands": [

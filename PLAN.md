@@ -42,15 +42,15 @@ S0-01 and S0-02 can start independently. The server owner can assess S0-09 and S
 
 ## Stage 1.0 · preparation and proposed breakdown for approval
 
-[Backend review, decision gates and Denis handoff](docs/stage1/backend/README.md) · [Frontend preparation](docs/S1-00.md). S1-00 and S1-00B are companion preparation records. The rows below the two preparation tasks are **proposed only**. Neither the S1 milestone, its existing dependencies nor TZ dates change. No Stage 0 sign-off or implementation authorization is implied.
+[Backend review, decision gates and Denis handoff](docs/stage1/backend/README.md) · [Frontend preparation](docs/S1-00.md). S1-00 and S1-00B are companion preparation records. Stage 1.1 authorizes the [local Identity subset](docs/STAGE-1.1.md) of S1-02 and S1-03 only. The broader breakdown remains a proposal. Neither the S1 milestone, its existing dependencies nor TZ dates change. No Stage 0 sign-off or implementation authorization is implied.
 
 | ID | Proposed lead | Deliverable | Needs | Acceptance evidence |
 |---|---|---|---|---|
 | S1-00 | Denis | Existing frontend design and guardrails | S0-14 integrated | Review client journeys and passing boundary fixtures alongside backend proposal. |
 | S1-00B | Yaroslav | Backend architecture and API preparation | S0-13, S0-14, S1-00 integrated | Audit, owner diagrams, decision list, security matrix, offline OpenAPI and synthetic examples validate. Joint review pending. |
 | S1-01 | Both owners | Record go/no-go and freeze first contract | Both preparations, S0-01–05 and S0-10 review, explicit Stage 0 gate decision | Resolve host access and policy decisions, sign off scope and contract revision. Record any limited sequencing exception explicitly. Stop if declined. |
-| S1-02 | Yaroslav | Host boundaries and HTTP protocol | S1-01 | First real consumer only. Test allowed and forbidden calls, anonymous policy, antiforgery on JSON, sanitized errors and generated spec parity. |
-| S1-03 | Yaroslav | Identity vertical slices | S1-02 | Owner migration checks, synthetic teacher confirmation, session rotation, issued login, mandatory password change, revocation and reset tested without provider traffic. |
+| S1-02 | Yaroslav | Host boundaries and HTTP protocol (Identity subset implemented locally) | S1-01 | First real consumer only. Test allowed and forbidden calls, anonymous policy, antiforgery on JSON, sanitized errors and generated spec parity. |
+| S1-03 | Yaroslav | Identity vertical slices (teacher and development admin implemented, student issuance pending classroom scope) | S1-02 | Owner migration checks, synthetic teacher confirmation, session rotation, issued login, mandatory password change, revocation and reset tested without provider traffic. |
 | S1-04 | Yaroslav | Classes, admission and recovery | S1-03 | Two-owner denials, quotas, expiry, duplicate joins, interrupted provisioning and device-bound recovery tested. Resolve roster issuance timing. |
 | S1-05 | Yaroslav with Denis and subject teacher | Lessons 1–3 and published projections | S1-02 | Review bilingual source, allowed views and tolerances. Test immutable revisions, old-version reads and absence of private fields. |
 | S1-06 | Yaroslav | Assign and start or resume | S1-04, S1-05 | Check ownership, pinned versions, current membership, single-slot races, unlimited attempts and separation of practice. |

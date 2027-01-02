@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Using Include="Orbital.Api" />
+    <None Include="../../postgres/development-admin.sql" Link="development-admin.sql" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../src/Orbital.Api/Orbital.Api.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
